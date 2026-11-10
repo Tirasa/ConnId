@@ -44,8 +44,11 @@ import org.identityconnectors.framework.common.serializer.ObjectSerializerFactor
 public class RemoteFrameworkConnection implements Closeable {
 
     private static final Log LOG = Log.getLog(RemoteFrameworkConnection.class);
+
     private Socket socket;
+
     private BinaryObjectSerializer encoder;
+
     private BinaryObjectDeserializer decoder;
 
     public RemoteFrameworkConnection(RemoteFrameworkConnectionInfo info) {
@@ -82,9 +85,9 @@ public class RemoteFrameworkConnection implements Closeable {
             if (connectionInfo.getUseSSL()) {
                 List<TrustManager> trustManagers = connectionInfo.getTrustManagers();
                 TrustManager[] trustManagerArr = null;
-                if (null != trustManagers && trustManagers.size() > 0) {
+                if (null != trustManagers && !trustManagers.isEmpty()) {
                     // convert empty to null
-                    trustManagerArr = trustManagers.toArray(new TrustManager[trustManagers.size()]);
+                    trustManagerArr = trustManagers.toArray(TrustManager[]::new);
                 }
                 SSLSocketFactory factory;
                 // the only way to get the default keystore is this way
@@ -103,11 +106,12 @@ public class RemoteFrameworkConnection implements Closeable {
             }
         } catch (Exception e) {
             try {
-                LOG.warn("Closing socket for remote framework connection because of error {}", e.getLocalizedMessage());
+                LOG.warn("Closing socket for remote framework connection because of error {0}",
+                        e.getLocalizedMessage());
                 socket.close();
             } catch (Exception e2) {
                 /* ignore */
-                LOG.warn("Error while closing socket for remote framework connection {}", e.getLocalizedMessage());
+                LOG.warn("Error while closing socket for remote framework connection {0}", e2.getLocalizedMessage());
             }
             throw e;
         }
