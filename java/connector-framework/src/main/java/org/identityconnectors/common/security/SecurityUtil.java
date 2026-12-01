@@ -20,10 +20,12 @@
  * "Portions Copyrighted [year] [name of copyright owner]"
  * ====================
  * Portions Copyrighted 2018 ConnId
+ * Portions Copyrighted 2026 ConnId
  */
 package org.identityconnectors.common.security;
 
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 
@@ -90,6 +92,66 @@ public final class SecurityUtil {
         if (chars != null) {
             Arrays.fill(chars, (char) 0);
         }
+    }
+
+    /**
+     * Returns the first non-blank candidate, trimmed. This is useful when a setting may come
+     * from either a system property or an environment variable.
+     *
+     * @param first the first candidate, typically a system property value
+     * @param second the second candidate, typically an environment variable value
+     * @return the first non-blank trimmed value, or {@code null} if both are blank
+     */
+    public static String firstNonBlank(final String first, final String second) {
+        if (first != null && !first.isBlank()) {
+            return first.trim();
+        }
+        if (second != null && !second.isBlank()) {
+            return second.trim();
+        }
+        return null;
+    }
+
+    /**
+     * Decodes and validates a Base64-encoded key.
+     *
+     * @param encoded the Base64-encoded key
+     * @param expectedLength the expected decoded length in bytes
+     * @return the decoded key; the caller must clear it when done
+     * @throws IllegalArgumentException if the value is blank, not valid Base64, or has the wrong length
+     */
+    public static byte[] decodeBase64Key(final String encoded, final int expectedLength) {
+        if (encoded == null || encoded.isBlank()) {
+            throw new IllegalArgumentException("Key is not configured");
+        }
+
+        final byte[] key;
+        try {
+            key = Base64.getDecoder().decode(encoded.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Key is not valid Base64", e);
+        }
+        if (key.length != expectedLength) {
+            clear(key);
+            throw new IllegalArgumentException(
+                    "Key must decode to " + expectedLength + " bytes, but was " + key.length);
+        }
+        return key;
+    }
+
+    /**
+     * Generates a random key of the requested length.
+     *
+     * @param length the number of bytes to generate
+     * @return the generated key; the caller must clear it when done
+     */
+    public static byte[] generateRandomKey(final int length) {
+        if (length <= 0) {
+            throw new IllegalArgumentException("Key length must be positive");
+        }
+        byte[] key = new byte[length];
+        new SecureRandom().nextBytes(key);
+        return key;
     }
 
     /**
