@@ -122,11 +122,6 @@
       <organization>Tirasa</organization>
     </developer>
     <developer>
-      <id>massi</id>
-      <name>Massimiliano Perrone</name>
-      <organization>Tirasa</organization>
-    </developer>
-    <developer>
       <id>semancik</id>
       <name>Radovan Semancik</name>
       <organization>Evolveum</organization>
@@ -160,7 +155,7 @@
     <logback.version>1.5.38</logback.version>
     <slf4j.version>2.0.18</slf4j.version>
 
-    <junit.version>5.14.3</junit.version>
+    <junit.version>5.14.5</junit.version>
 
     <targetJdk>11</targetJdk>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
