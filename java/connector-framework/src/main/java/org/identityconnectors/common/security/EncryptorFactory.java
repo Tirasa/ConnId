@@ -19,7 +19,7 @@
  * enclosed by brackets [] replaced by your own identifying information:
  * "Portions Copyrighted [year] [name of copyright owner]"
  * ====================
- * Portions Copyrighted 2022 ConnId
+ * Portions Copyrighted 2026 ConnId
  */
 package org.identityconnectors.common.security;
 
@@ -29,24 +29,36 @@ public abstract class EncryptorFactory {
     private static final String IMPL_NAME =
             "org.identityconnectors.common.security.impl.EncryptorFactoryImpl";
 
-    private static EncryptorFactory instance;
+    /**
+     * System property holding the Base64-encoded master key used by {@link #getConfiguredEncryptor()}.
+     * It takes precedence over {@link #CONFIGURED_KEY_ENV}.
+     */
+    public static final String CONFIGURED_KEY_PROPERTY =
+            "org.identityconnectors.common.security.encryptor.key";
+
+    /**
+     * Environment variable holding the Base64-encoded master key used by {@link #getConfiguredEncryptor()}.
+     */
+    public static final String CONFIGURED_KEY_ENV = "CONNID_ENCRYPTOR_KEY";
+
+    private static EncryptorFactory INSTANCE;
 
     /**
      * Get the singleton instance of the {@link EncryptorFactory}.
      */
     public static synchronized EncryptorFactory getInstance() {
-        if (instance == null) {
+        if (INSTANCE == null) {
             try {
                 Class<?> clazz = Class.forName(IMPL_NAME);
                 Object object = clazz.getDeclaredConstructor().newInstance();
-                instance = EncryptorFactory.class.cast(object);
+                INSTANCE = EncryptorFactory.class.cast(object);
             } catch (RuntimeException e) {
                 throw e;
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
-        return instance;
+        return INSTANCE;
     }
 
     /**
@@ -59,4 +71,22 @@ public abstract class EncryptorFactory {
      */
     public abstract Encryptor newRandomEncryptor();
 
+    /**
+     * Returns an encryptor whose master key is supplied from outside the class sources,
+     * through {@link #CONFIGURED_KEY_PROPERTY} or {@link #CONFIGURED_KEY_ENV}.
+     *
+     * <p>
+     * Unlike {@link #getDefaultEncryptor()}, this encryptor uses a fresh random IV for every
+     * encryption and protects the ciphertext with a MAC. It is intended for values that must
+     * remain confidential when persisted or sent to another installation. Both peers must use
+     * the same configured key and this method; legacy data is still read with
+     * {@link #getDefaultEncryptor()}.</p>
+     *
+     * @return the configured encryptor
+     * @throws IllegalStateException if no valid master key is configured
+     */
+    public Encryptor getConfiguredEncryptor() {
+        throw new UnsupportedOperationException(
+                "This EncryptorFactory does not support configured encryptors");
+    }
 }

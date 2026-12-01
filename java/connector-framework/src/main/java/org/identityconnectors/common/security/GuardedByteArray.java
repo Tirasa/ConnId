@@ -43,7 +43,9 @@ package org.identityconnectors.common.security;
  * Identity Manager. Other applications may wish to serialize APIConfiguration
  * as a whole. These applications are responsible for encrypting the
  * APIConfiguration blob for an additional layer of security (beyond the basic
- * default key encryption provided by GuardedByteArray).
+ * default key encryption provided by GuardedByteArray). Applications that need
+ * to protect persisted values can use {@link EncryptorFactory#getConfiguredEncryptor()}
+ * instead, which takes its key from configuration and uses a fresh IV for every encryption.
  */
 public final class GuardedByteArray {
 
