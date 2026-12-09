@@ -30,7 +30,7 @@
   <parent>
     <groupId>net.tirasa.connid</groupId>
     <artifactId>commons</artifactId>
-    <version>1.6.2.1-SNAPSHOT</version>
+    <version>1.6.2.0</version>
   </parent>
 
   <artifactId>commons-scripted</artifactId>
