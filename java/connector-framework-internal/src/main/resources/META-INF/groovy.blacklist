@@ -141,7 +141,7 @@ method java.lang.Class newInstance
 new java.lang.ProcessBuilder java.lang.String[]
 new java.lang.ProcessBuilder java.util.List
 staticMethod java.lang.ProcessBuilder startPipeline java.util.List
-method java.lang.Process start
+method java.lang.ProcessBuilder start
 staticMethod java.lang.Runtime getRuntime
 method java.lang.Runtime exec java.lang.String
 method java.lang.Runtime exec java.lang.String java.lang.String[]
@@ -256,3 +256,309 @@ staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter castToType java.l
 # SECURITY-1754
 new org.kohsuke.groovy.sandbox.impl.Checker$SuperConstructorWrapper java.lang.Object[]
 new org.kohsuke.groovy.sandbox.impl.Checker$ThisConstructorWrapper java.lang.Object[]
+
+# ============================================================================
+# Additional entry points which can execute code / commands outside the
+# sandbox.  Keep this list in sync with the Groovy runtime: method signatures
+# are matched exactly, including argument types.
+# ============================================================================
+
+# Evaluating code from a running script bypasses the sandbox.
+method groovy.lang.Script evaluate java.io.File
+method groovy.lang.Script evaluate java.lang.String
+method groovy.lang.Script run java.io.File java.lang.String[]
+staticMethod groovy.lang.GroovyShell main java.lang.String[]
+staticMethod groovy.ui.GroovyMain main java.lang.String[]
+new groovy.util.GroovyScriptEngine groovy.util.ResourceConnector
+new groovy.util.GroovyScriptEngine groovy.util.ResourceConnector java.lang.ClassLoader
+new groovy.util.GroovyScriptEngine java.lang.String
+new groovy.util.GroovyScriptEngine java.lang.String java.lang.ClassLoader
+new groovy.util.GroovyScriptEngine java.lang.String[]
+new groovy.util.GroovyScriptEngine java.lang.String[] java.lang.ClassLoader
+new groovy.util.GroovyScriptEngine java.net.URL[]
+new groovy.util.GroovyScriptEngine java.net.URL[] java.lang.ClassLoader
+method groovy.util.GroovyScriptEngine createScript java.lang.String groovy.lang.Binding
+method groovy.util.GroovyScriptEngine getGroovyClassLoader
+method groovy.util.GroovyScriptEngine loadScriptByName java.lang.String
+method groovy.util.GroovyScriptEngine run java.lang.String groovy.lang.Binding
+method groovy.util.GroovyScriptEngine run java.lang.String java.lang.String
+staticMethod groovy.util.GroovyScriptEngine main java.lang.String[]
+
+# Groovy runtime indirection: these invoke arbitrary methods without going
+# through the regular, sandboxed call sites.
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods addShutdownHook java.lang.Object groovy.lang.Closure
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods getLocation java.lang.Class
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods getMetaClass groovy.lang.GroovyObject
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods getMetaClass java.lang.Class
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods getMetaClass java.lang.Object
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods getRootLoader java.lang.ClassLoader
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods invokeMethod java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods runAfter java.util.Timer int groovy.lang.Closure
+staticMethod org.codehaus.groovy.runtime.DefaultGroovyMethods withMethodClosure java.lang.Object org.codehaus.groovy.runtime.MethodClosure
+staticMethod org.codehaus.groovy.runtime.InvokerHelper createScript java.lang.Class groovy.lang.Binding
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getAttribute java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getGroovyObjectProperty groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getMetaClass java.lang.Class
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getMetaClass java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getMetaRegistry
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getMethodPointer java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getProperty java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper getPropertySafe java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeClosure java.lang.Object java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeConstructorOf java.lang.Class java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeConstructorOf java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeMethod java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeMethodSafe java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeNoArgumentsConstructorOf java.lang.Class
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeStaticMethod java.lang.Class java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeStaticMethod java.lang.String java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeStaticNoArgumentsMethod java.lang.Class java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper invokeSuperMethod java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper newScript java.lang.Class groovy.lang.Binding
+staticMethod org.codehaus.groovy.runtime.InvokerHelper removeClass java.lang.Class
+staticMethod org.codehaus.groovy.runtime.InvokerHelper runScript java.lang.Class java.lang.String[]
+staticMethod org.codehaus.groovy.runtime.InvokerHelper setAttribute java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper setGroovyObjectProperty java.lang.Object groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper setProperty java.lang.Object java.lang.String java.lang.Object
+staticMethod org.codehaus.groovy.runtime.InvokerHelper setProperty2 java.lang.Object java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.InvokerHelper setPropertySafe2 java.lang.Object java.lang.Object java.lang.String
+new org.codehaus.groovy.runtime.MethodClosure java.lang.Object java.lang.String
+method org.codehaus.groovy.runtime.MethodClosure doCall java.lang.Object
+staticMethod groovy.lang.GroovySystem getMetaClassRegistry
+new groovy.lang.DelegatingMetaClass groovy.lang.MetaClass
+new groovy.lang.DelegatingMetaClass java.lang.Class
+method groovy.lang.DelegatingMetaClass invokeConstructor java.lang.Object[]
+method groovy.lang.DelegatingMetaClass invokeMethod java.lang.Object java.lang.String java.lang.Object
+method groovy.lang.DelegatingMetaClass invokeMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.DelegatingMetaClass invokeStaticMethod java.lang.Object java.lang.String java.lang.Object[]
+new groovy.lang.ExpandoMetaClass groovy.lang.MetaClassRegistry java.lang.Class boolean boolean groovy.lang.MetaMethod[]
+new groovy.lang.ExpandoMetaClass java.lang.Class
+new groovy.lang.ExpandoMetaClass java.lang.Class boolean
+new groovy.lang.ExpandoMetaClass java.lang.Class boolean boolean
+new groovy.lang.ExpandoMetaClass java.lang.Class boolean boolean groovy.lang.MetaMethod[]
+method groovy.lang.ExpandoMetaClass define groovy.lang.Closure
+new groovy.lang.MetaClassImpl groovy.lang.MetaClassRegistry java.lang.Class
+new groovy.lang.MetaClassImpl groovy.lang.MetaClassRegistry java.lang.Class groovy.lang.MetaMethod[]
+new groovy.lang.MetaClassImpl java.lang.Class
+new groovy.lang.MetaClassImpl java.lang.Class groovy.lang.MetaMethod[]
+method groovy.lang.MetaClassImpl invokeConstructor java.lang.Object[]
+method groovy.lang.MetaClassImpl invokeMethod java.lang.Object java.lang.String java.lang.Object
+method groovy.lang.MetaClassImpl invokeMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaClassImpl invokeStaticMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaClass invokeConstructor java.lang.Object[]
+method groovy.lang.MetaClass invokeMethod java.lang.Object java.lang.String java.lang.Object
+method groovy.lang.MetaClass invokeMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaClass invokeStaticMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaMethod invoke java.lang.Object java.lang.Object[]
+method groovy.lang.MetaObjectProtocol getAttribute java.lang.Object java.lang.String
+method groovy.lang.MetaObjectProtocol getProperty java.lang.Object java.lang.String
+method groovy.lang.MetaObjectProtocol invokeConstructor java.lang.Object[]
+method groovy.lang.MetaObjectProtocol invokeMethod java.lang.Object java.lang.String java.lang.Object
+method groovy.lang.MetaObjectProtocol invokeMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaObjectProtocol invokeStaticMethod java.lang.Object java.lang.String java.lang.Object[]
+method groovy.lang.MetaObjectProtocol setAttribute java.lang.Object java.lang.String java.lang.Object
+method groovy.lang.MetaObjectProtocol setProperty java.lang.Object java.lang.String java.lang.Object
+
+# ScriptBytecodeAdapter is the low-level dispatcher used by compiled Groovy
+# code.  Calling it directly bypasses the interceptors installed at normal call
+# sites, so all of its dispatch helpers are rejected.
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getField java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getFieldOnSuper java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getFieldOnSuperSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getFieldOnSuperSpreadSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getFieldSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getFieldSpreadSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getProperty java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getPropertyOnSuper java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getPropertyOnSuperSafe java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getPropertyOnSuperSpreadSafe java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getPropertySafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter getPropertySpreadSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeClosure java.lang.Object java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethod0 java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethod0Safe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethod0SpreadSafe java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodN java.lang.Class java.lang.Object java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodNSafe java.lang.Class java.lang.Object java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodNSpreadSafe java.lang.Class java.lang.Object java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrent0 java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrent0Safe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrent0SpreadSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrentN java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrentNSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnCurrentNSpreadSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuper0 java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuper0Safe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuper0SpreadSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuperN java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuperNSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeMethodOnSuperNSpreadSafe java.lang.Class groovy.lang.GroovyObject java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeStaticMethod0 java.lang.Class java.lang.Class java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter invokeStaticMethodN java.lang.Class java.lang.Class java.lang.String java.lang.Object[]
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setField java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setFieldOnSuper java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setFieldOnSuperSafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setFieldOnSuperSpreadSafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setFieldSafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setFieldSpreadSafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setProperty java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setPropertyOnSuper java.lang.Object java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setPropertyOnSuperSafe java.lang.Object java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setPropertyOnSuperSpreadSafe java.lang.Object java.lang.Class groovy.lang.GroovyObject java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setPropertySafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+staticMethod org.codehaus.groovy.runtime.ScriptBytecodeAdapter setPropertySpreadSafe java.lang.Object java.lang.Class java.lang.Object java.lang.String
+
+# Process / native code entry points.
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String java.lang.String[] java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String java.util.List java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String java.util.Map
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String[] java.lang.String[] java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String[] java.util.List java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String[] java.util.Map
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.lang.String[]
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.util.List java.lang.String[] java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.util.List java.util.List java.io.File
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.util.List java.util.Map
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods execute java.util.List
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods pipeline java.util.List
+staticMethod org.codehaus.groovy.runtime.ProcessGroovyMethods pipeTo java.lang.Process java.lang.Process
+method java.lang.Process destroy
+method java.lang.Process destroyForcibly
+method java.lang.Process toHandle
+staticMethod java.lang.System load java.lang.String
+staticMethod java.lang.System loadLibrary java.lang.String
+staticMethod java.lang.System setSecurityManager java.lang.SecurityManager
+method java.lang.Runtime addShutdownHook java.lang.Thread
+method java.lang.Runtime removeShutdownHook java.lang.Thread
+staticMethod java.lang.ProcessHandle allProcesses
+staticMethod java.lang.ProcessHandle current
+staticMethod java.lang.ProcessHandle of long
+method java.lang.ProcessHandle destroy
+method java.lang.ProcessHandle destroyForcibly
+method java.lang.ProcessHandle info
+method java.lang.ProcessHandle onExit
+
+# Launching local applications.
+staticMethod java.awt.Desktop getDesktop
+method java.awt.Desktop browse java.net.URI
+method java.awt.Desktop browseFileDirectory java.io.File
+method java.awt.Desktop edit java.io.File
+method java.awt.Desktop mail java.net.URI
+method java.awt.Desktop moveToTrash java.io.File
+method java.awt.Desktop open java.io.File
+method java.awt.Desktop print java.io.File
+
+# Compilers and tools which can read, write and execute code.
+staticMethod javax.tools.ToolProvider getSystemDocumentationTool
+staticMethod javax.tools.ToolProvider getSystemJavaCompiler
+staticMethod javax.tools.ToolProvider getSystemToolClassLoader
+staticMethod java.util.spi.ToolProvider findFirst java.lang.String
+staticMethod java.util.spi.ToolProvider findAll
+method java.util.spi.ToolProvider run java.io.PrintStream java.io.PrintStream java.lang.String[]
+method java.util.spi.ToolProvider run java.io.PrintWriter java.io.PrintWriter java.lang.String[]
+
+# JMX can be used to invoke MBeans, e.g. the DiagnosticCommand MBean which can
+# load native agents and run commands.
+staticMethod java.lang.management.ManagementFactory getPlatformMBeanServer
+staticMethod javax.management.MBeanServerFactory findMBeanServer java.lang.String
+staticMethod javax.management.MBeanServerFactory newMBeanServer
+staticMethod javax.management.MBeanServerFactory newMBeanServer java.lang.String
+method javax.management.MBeanServer getAttribute javax.management.ObjectName java.lang.String
+method javax.management.MBeanServer invoke javax.management.ObjectName java.lang.String java.lang.Object[] java.lang.String[]
+method javax.management.MBeanServer setAttribute javax.management.ObjectName javax.management.Attribute
+method javax.management.MBeanServer unregisterMBean javax.management.ObjectName
+method javax.management.MBeanServerConnection getAttribute javax.management.ObjectName java.lang.String
+method javax.management.MBeanServerConnection invoke javax.management.ObjectName java.lang.String java.lang.Object[] java.lang.String[]
+method javax.management.MBeanServerConnection setAttribute javax.management.ObjectName javax.management.Attribute
+method javax.management.MBeanServerConnection unregisterMBean javax.management.ObjectName
+
+# JNDI lookups can deserialize remote objects and load remote code.
+new javax.naming.InitialContext
+new javax.naming.InitialContext boolean
+new javax.naming.InitialContext java.util.Hashtable
+staticMethod javax.naming.InitialContext doLookup java.lang.String
+staticMethod javax.naming.InitialContext doLookup javax.naming.Name
+method javax.naming.InitialContext lookup java.lang.String
+method javax.naming.InitialContext lookup javax.naming.Name
+method javax.naming.InitialContext lookupLink java.lang.String
+method javax.naming.InitialContext lookupLink javax.naming.Name
+
+# Compiling and evaluating script engines bypasses ScriptEngine.eval restrictions.
+method javax.script.CompiledScript eval
+method javax.script.CompiledScript eval javax.script.Bindings
+method javax.script.CompiledScript eval javax.script.ScriptContext
+method javax.script.Compilable compile java.io.Reader
+method javax.script.Compilable compile java.lang.String
+
+# Dynamic class loading / reflection.
+staticMethod java.lang.Class forName java.lang.String
+staticMethod java.lang.Class forName java.lang.String boolean java.lang.ClassLoader
+method java.lang.Class getClassLoader
+method java.lang.ClassLoader loadClass java.lang.String
+method java.lang.ClassLoader loadClass java.lang.String boolean
+method java.lang.ClassLoader getResource java.lang.String
+method java.lang.ClassLoader getResourceAsStream java.lang.String
+method java.lang.ClassLoader getParent
+staticMethod java.lang.ClassLoader getPlatformClassLoader
+staticMethod java.lang.ClassLoader getSystemClassLoader
+new java.net.URLClassLoader java.lang.String java.net.URL[] java.lang.ClassLoader
+new java.net.URLClassLoader java.lang.String java.net.URL[] java.lang.ClassLoader java.net.URLStreamHandlerFactory
+new java.net.URLClassLoader java.net.URL[]
+new java.net.URLClassLoader java.net.URL[] java.lang.ClassLoader
+new java.net.URLClassLoader java.net.URL[] java.lang.ClassLoader java.net.URLStreamHandlerFactory
+method java.net.URLClassLoader addURL java.net.URL
+staticMethod java.net.URLClassLoader newInstance java.net.URL[]
+staticMethod java.net.URLClassLoader newInstance java.net.URL[] java.lang.ClassLoader
+method java.lang.reflect.Constructor newInstance java.lang.Object[]
+method java.lang.reflect.Field get java.lang.Object
+method java.lang.reflect.Field set java.lang.Object java.lang.Object
+method java.lang.reflect.Method invoke java.lang.Object java.lang.Object[]
+
+# Groovy dependency resolution downloads and loads remote code.
+staticMethod groovy.grape.Grape addResolver java.util.Map
+staticMethod groovy.grape.Grape grab java.lang.String
+staticMethod groovy.grape.Grape grab java.util.Map
+staticMethod groovy.grape.Grape grab java.util.Map java.util.Map[]
+staticMethod groovy.grape.Grape resolve java.util.Map java.util.List java.util.Map[]
+staticMethod groovy.grape.Grape resolve java.util.Map java.util.Map[]
+
+# File creation, modification and deletion (Paths.get and new File(String) are
+# already blocked, so this mainly protects objects passed in from outside).
+method java.io.File createNewFile
+method java.io.File delete
+method java.io.File deleteOnExit
+method java.io.File mkdir
+method java.io.File mkdirs
+method java.io.File renameTo java.io.File
+method java.io.File setExecutable boolean
+method java.io.File setExecutable boolean boolean
+method java.io.File setReadable boolean
+method java.io.File setReadable boolean boolean
+method java.io.File setWritable boolean
+method java.io.File setWritable boolean boolean
+staticMethod java.nio.file.Files copy java.nio.file.Path java.nio.file.Path java.nio.file.CopyOption[]
+staticMethod java.nio.file.Files createDirectories java.nio.file.Path java.nio.file.attribute.FileAttribute[]
+staticMethod java.nio.file.Files createDirectory java.nio.file.Path java.nio.file.attribute.FileAttribute[]
+staticMethod java.nio.file.Files createFile java.nio.file.Path java.nio.file.attribute.FileAttribute[]
+staticMethod java.nio.file.Files createLink java.nio.file.Path java.nio.file.Path
+staticMethod java.nio.file.Files createSymbolicLink java.nio.file.Path java.nio.file.Path java.nio.file.attribute.FileAttribute[]
+staticMethod java.nio.file.Files delete java.nio.file.Path
+staticMethod java.nio.file.Files deleteIfExists java.nio.file.Path
+staticMethod java.nio.file.Files move java.nio.file.Path java.nio.file.Path java.nio.file.CopyOption[]
+staticMethod java.nio.file.Files newInputStream java.nio.file.Path java.nio.file.OpenOption[]
+staticMethod java.nio.file.Files newOutputStream java.nio.file.Path java.nio.file.OpenOption[]
+staticMethod java.nio.file.Files setAttribute java.nio.file.Path java.lang.String java.lang.Object java.nio.file.LinkOption[]
+staticMethod java.nio.file.Files write java.nio.file.Path byte[] java.nio.file.OpenOption[]
+staticMethod java.nio.file.Files writeString java.nio.file.Path java.lang.CharSequence java.nio.charset.Charset java.nio.file.OpenOption[]
+
+# The meta class registry holds global Groovy state and can create meta classes.
+staticField org.codehaus.groovy.runtime.InvokerHelper metaRegistry
+method groovy.lang.MetaClassRegistry getMetaClass java.lang.Class
+method groovy.lang.MetaClassRegistry removeMetaClass java.lang.Class
+method groovy.lang.MetaClassRegistry setMetaClass java.lang.Class groovy.lang.MetaClass
+method org.codehaus.groovy.runtime.metaclass.MetaClassRegistryImpl getMetaClass java.lang.Class
+method org.codehaus.groovy.runtime.metaclass.MetaClassRegistryImpl getMetaClass java.lang.Object
+method org.codehaus.groovy.runtime.metaclass.MetaClassRegistryImpl removeMetaClass java.lang.Class
+method org.codehaus.groovy.runtime.metaclass.MetaClassRegistryImpl setMetaClass java.lang.Class groovy.lang.MetaClass
+method org.codehaus.groovy.runtime.metaclass.MetaClassRegistryImpl setMetaClass java.lang.Object groovy.lang.MetaClass
