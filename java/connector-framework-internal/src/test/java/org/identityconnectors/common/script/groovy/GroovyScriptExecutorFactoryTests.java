@@ -24,7 +24,10 @@
 package org.identityconnectors.common.script.groovy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.script.ScriptExecutor;
 import org.identityconnectors.common.script.ScriptExecutorFactory;
@@ -51,6 +54,71 @@ public class GroovyScriptExecutorFactoryTests {
         assertEquals(actual, 2);
         actual = ex.execute(CollectionUtil.<String, Object>newMap("x", 3, "y", null));
         assertEquals(actual, 3);
+    }
+
+    @Test
+    public void testCommonScriptConstructsStillWork() throws Exception {
+        ScriptExecutor ex = getScriptExecutor(
+                "def values = [1, 2, 3]\n"
+                + "return values.findAll { it > 1 }.collect { it * 2 }.join(\",\") + \"-\""
+                + " + (\"1\" as Integer)");
+        assertEquals("4,6-1", ex.execute(null));
+    }
+
+    @Test
+    public void testOperatorsIntroducedInGroovy6() throws Exception {
+        assertEquals(1, getScriptExecutor("return 7 % 2").execute(null));
+        assertEquals(1, getScriptExecutor("def a = 7\na %= 2\nreturn a").execute(null));
+        assertEquals("2,4", getScriptExecutor(
+                "return [1, 2, 3, 4].findAll { it % 2 == 0 }.join(\",\")").execute(null));
+        assertEquals(true, getScriptExecutor(
+                "def a = [1]\ndef b = a\nreturn (a === b) && (a !== [1])").execute(null));
+    }
+
+    @Test
+    public void testCommandExecutionIsBlocked() {
+        assertBlocked("\"echo should-not-run\".execute()");
+        assertBlocked("new ProcessBuilder([\"echo\", \"should-not-run\"]).start()");
+        assertBlocked("evaluate(\"1\")");
+        assertBlocked("System.loadLibrary(\"should-not-load\")");
+        assertBlocked("this.addShutdownHook { \"echo should-not-run\".execute() }");
+    }
+
+    @Test
+    public void testGroovyEntryPointsAreBlocked() {
+        assertBlocked("groovy.lang.GroovyShell.main([\"-e\", \"1\"] as String[])");
+        assertBlocked("groovy.ui.GroovyMain.main([\"-e\", \"1\"] as String[])");
+        assertBlocked("new groovy.util.GroovyScriptEngine(\"/tmp\")");
+        assertBlocked("groovy.grape.Grape.grab(\"org.example:foo:1.0\")");
+    }
+
+    @Test
+    public void testRuntimeIndirectionIsBlocked() {
+        assertBlocked("org.codehaus.groovy.runtime.InvokerHelper.invokeStaticMethod("
+                + "\"java.lang.Runtime\", \"getRuntime\", null)");
+        assertBlocked("org.codehaus.groovy.runtime.DefaultGroovyMethods.invokeMethod("
+                + "java.lang.Runtime, \"getRuntime\", null)");
+        assertBlocked("this.metaClass.invokeMethod(this, \"evaluate\", \"1\")");
+        assertBlocked("def a = [\"1\"] as Object[]\n"
+                + "org.codehaus.groovy.runtime.ScriptBytecodeAdapter.invokeMethodN("
+                + "this.class, this, \"evaluate\", a)");
+    }
+
+    @Test
+    public void testFileModificationIsBlocked() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-sandbox", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor("f.delete()");
+            assertThrows(SecurityException.class,
+                    () -> ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile())));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    private void assertBlocked(String script) {
+        ScriptExecutor ex = getScriptExecutor(script);
+        assertThrows(SecurityException.class, () -> ex.execute(null));
     }
 
     private ScriptExecutor getScriptExecutor(String script) {
