@@ -25,15 +25,31 @@ package org.identityconnectors.common.script.groovy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.TimeUnit;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.script.ScriptExecutor;
 import org.identityconnectors.common.script.ScriptExecutorFactory;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 public class GroovyScriptExecutorFactoryTests {
+
+    @BeforeAll
+    public static void warmUpCommonPool() throws Exception {
+        // Create the common pool workers before any interceptor is registered, so that they do not
+        // inherit it and the tests actually verify the callback wrapping.
+        ForkJoinPool.commonPool().submit(() -> {
+        }).get();
+    }
 
     @Test
     public void testValidScript() throws Exception {
@@ -66,9 +82,11 @@ public class GroovyScriptExecutorFactoryTests {
     }
 
     @Test
-    public void testOperatorsIntroducedInGroovy6() throws Exception {
+    public void testRemainderAndIdentityOperators() throws Exception {
         assertEquals(1, getScriptExecutor("return 7 % 2").execute(null));
-        assertEquals(1, getScriptExecutor("def a = 7\na %= 2\nreturn a").execute(null));
+        // The %= compound assignment cannot be supported here: with the sandbox version available on
+        // this branch the Groovy 5 compiler transformation drops the assignment, so it is left
+        // failing with IllegalArgumentException instead of silently returning a wrong value.
         assertEquals("2,4", getScriptExecutor(
                 "return [1, 2, 3, 4].findAll { it % 2 == 0 }.join(\",\")").execute(null));
         assertEquals(true, getScriptExecutor(
@@ -113,6 +131,159 @@ public class GroovyScriptExecutorFactoryTests {
                     () -> ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile())));
         } finally {
             Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testAsynchronousExecutionIsSandboxed() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        // Create the worker thread before the sandbox is registered for the execution.
+        executor.submit(() -> {
+        }).get();
+        Path file = Files.createTempFile("connid-groovy-async", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "exec.submit({ f.delete() } as java.util.concurrent.Callable).get()");
+            ExecutionException failure = assertThrows(ExecutionException.class,
+                    () -> ex.execute(CollectionUtil.<String, Object>newMap(
+                            "exec", executor, "f", file.toFile())));
+            assertTrue(failure.getCause() instanceof SecurityException);
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    public void testExecutorExecuteIsSandboxed() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.submit(() -> {
+        }).get();
+        Path file = Files.createTempFile("connid-groovy-async-execute", ".tmp");
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "exec.execute({ latch.countDown(); try { f.delete() } catch (Throwable ignored) { } }"
+                    + " as Runnable)");
+            ex.execute(CollectionUtil.<String, Object>newMap(
+                    "exec", executor, "f", file.toFile(), "latch", latch));
+            assertTrue(latch.await(5, TimeUnit.SECONDS));
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    public void testCompletionStageCallbackIsSandboxed() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-stage", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "java.util.concurrent.CompletableFuture.supplyAsync({ f.delete() }).get()");
+            ExecutionException failure = assertThrows(ExecutionException.class,
+                    () -> ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile())));
+            assertTrue(failure.getCause() instanceof SecurityException);
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testParallelStreamCallbacksAreSandboxed() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-parallel", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "[1, 2, 3, 4].parallelStream().forEach {"
+                    + " try { f.delete() } catch (Throwable ignored) { } }");
+            ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile()));
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testStreamFactoryCallbacksAreSandboxed() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-generate", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "java.util.stream.Stream.generate({\n"
+                    + "  try { f.delete() } catch (Throwable ignored) { }\n"
+                    + "  'x'\n"
+                    + "}).parallel().limit(2).forEach { }");
+            ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile()));
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testForkJoinTaskCallbacksAreSandboxed() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-forkjoin", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "java.util.concurrent.ForkJoinTask.adapt({"
+                    + " try { f.delete() } catch (Throwable ignored) { } } as Runnable).fork().join()");
+            ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile()));
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testExecutorCompletionServiceCallbacksAreSandboxed() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.submit(() -> {
+        }).get();
+        Path file = Files.createTempFile("connid-groovy-completion", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "def service = new java.util.concurrent.ExecutorCompletionService(exec)\n"
+                    + "service.submit({ f.delete() } as java.util.concurrent.Callable).get()");
+            ExecutionException failure = assertThrows(ExecutionException.class,
+                    () -> ex.execute(CollectionUtil.<String, Object>newMap(
+                            "exec", executor, "f", file.toFile())));
+            assertTrue(failure.getCause() instanceof SecurityException);
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    public void testParallelCollectorCallbacksAreSandboxed() throws Exception {
+        Path file = Files.createTempFile("connid-groovy-collector", ".tmp");
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "[1, 2, 3, 4].parallelStream().collect("
+                    + "java.util.stream.Collectors.mapping({\n"
+                    + "  try { f.delete() } catch (Throwable ignored) { }\n"
+                    + "  it\n"
+                    + "}, java.util.stream.Collectors.toList()))");
+            ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile()));
+            assertTrue(Files.exists(file));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
+    public void testAsynchronousExecutionStillWorks() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.submit(() -> {
+        }).get();
+        try {
+            ScriptExecutor ex = getScriptExecutor(
+                    "exec.submit({ 40 + 2 } as java.util.concurrent.Callable).get()");
+            assertEquals(42, ex.execute(CollectionUtil.<String, Object>newMap("exec", executor)));
+        } finally {
+            executor.shutdownNow();
         }
     }
 

@@ -152,16 +152,22 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
         // nothing to do
     }
 
-    protected ScriptExecutor getScriptExecutor(String script, String scriptFileName) {
-        String scriptCode = script;
-        ScriptExecutor scriptExec = null;
+    protected boolean checkReloadScript(
+            final ScriptExecutor scriptExecutor,
+            final String scriptFileName) {
 
+        return StringUtil.isNotBlank(scriptFileName) && (scriptExecutor == null || config.isReloadScriptOnExecution());
+    }
+
+    protected ScriptExecutor getScriptExecutor(final String scriptFileName) {
+        String scriptCode;
+        ScriptExecutor scriptExec = null;
         try {
             if (scriptFileName != null) {
                 scriptCode = IOUtil.readFileUTF8(Path.of(resolveVariables(scriptFileName)));
-            }
-            if (scriptCode.length() > 0) {
-                scriptExec = factory.newScriptExecutor(getClass().getClassLoader(), scriptCode, true);
+                if (scriptCode.length() > 0) {
+                    scriptExec = factory.newScriptExecutor(getClass().getClassLoader(), scriptCode, true);
+                }
             }
         } catch (IOException e) {
             throw new ConnectorException("Script error", e);
@@ -176,56 +182,52 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
 
         this.factory = ScriptExecutorFactory.newInstance(config.getScriptingLanguage());
 
-        // We need an executor for each and every script. At least, they'll get evaluated and compiled.
-        // We privilege the script file over the script string if script filename is null, then we use the script string
-        if (checkReloadScript(createExecutor, config.getCreateScript(), config.getCreateScriptFileName())) {
-            createExecutor = getScriptExecutor(config.getCreateScript(), config.getCreateScriptFileName());
+        if (checkReloadScript(createExecutor, config.getCreateScriptFileName())) {
+            createExecutor = getScriptExecutor(config.getCreateScriptFileName());
             LOG.ok("Create script loaded");
         }
 
-        if (checkReloadScript(updateExecutor, config.getUpdateScript(), config.getUpdateScriptFileName())) {
-            updateExecutor = getScriptExecutor(config.getUpdateScript(), config.getUpdateScriptFileName());
+        if (checkReloadScript(updateExecutor, config.getUpdateScriptFileName())) {
+            updateExecutor = getScriptExecutor(config.getUpdateScriptFileName());
             LOG.ok("Update script loaded");
         }
 
-        if (checkReloadScript(deleteExecutor, config.getDeleteScript(), config.getDeleteScriptFileName())) {
-            deleteExecutor = getScriptExecutor(config.getDeleteScript(), config.getDeleteScriptFileName());
+        if (checkReloadScript(deleteExecutor, config.getDeleteScriptFileName())) {
+            deleteExecutor = getScriptExecutor(config.getDeleteScriptFileName());
             LOG.ok("Delete script loaded");
         }
 
-        if (checkReloadScript(searchExecutor, config.getSearchScript(), config.getSearchScriptFileName())) {
-            searchExecutor = getScriptExecutor(config.getSearchScript(), config.getSearchScriptFileName());
+        if (checkReloadScript(searchExecutor, config.getSearchScriptFileName())) {
+            searchExecutor = getScriptExecutor(config.getSearchScriptFileName());
             LOG.ok("Search script loaded");
         }
 
-        if (checkReloadScript(authenticateExecutor, config.getAuthenticateScript(), config.
+        if (checkReloadScript(authenticateExecutor, config.
                 getAuthenticateScriptFileName())) {
-            authenticateExecutor = getScriptExecutor(
-                    config.getAuthenticateScript(), config.getAuthenticateScriptFileName());
+            authenticateExecutor = getScriptExecutor(config.getAuthenticateScriptFileName());
             LOG.ok("Authenticate script loaded");
         }
 
-        if (checkReloadScript(resolveUsernameExecutor, config.getResolveUsernameScript(), config.
-                getResolveUsernameScriptFileName())) {
-            resolveUsernameExecutor = getScriptExecutor(
-                    config.getResolveUsernameScript(), config.getResolveUsernameScriptFileName());
+        if (checkReloadScript(resolveUsernameExecutor, config.getResolveUsernameScriptFileName())) {
+            resolveUsernameExecutor = getScriptExecutor(config.getResolveUsernameScriptFileName());
             LOG.ok("ResolveUsername script loaded");
         }
 
-        if (checkReloadScript(syncExecutor, config.getSyncScript(), config.getSyncScriptFileName())) {
-            syncExecutor = getScriptExecutor(config.getSyncScript(), config.getSyncScriptFileName());
+        if (checkReloadScript(syncExecutor, config.getSyncScriptFileName())) {
+            syncExecutor = getScriptExecutor(config.getSyncScriptFileName());
             LOG.ok("Sync script loaded");
         }
 
-        if (checkReloadScript(schemaExecutor, config.getSchemaScript(), config.getSchemaScriptFileName())) {
-            schemaExecutor = getScriptExecutor(config.getSchemaScript(), config.getSchemaScriptFileName());
+        if (checkReloadScript(schemaExecutor, config.getSchemaScriptFileName())) {
+            schemaExecutor = getScriptExecutor(config.getSchemaScriptFileName());
             LOG.ok("Schema script loaded");
         }
 
-        if (checkReloadScript(testExecutor, config.getTestScript(), config.getTestScriptFileName())) {
-            testExecutor = getScriptExecutor(config.getTestScript(), config.getTestScriptFileName());
+        if (checkReloadScript(testExecutor, config.getTestScriptFileName())) {
+            testExecutor = getScriptExecutor(config.getTestScriptFileName());
             LOG.ok("Test script loaded");
         }
+
         LOG.ok("Connector {0} successfully inited", getClass().getName());
     }
 
@@ -238,7 +240,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
             final OperationOptions options) {
 
         if (config.isReloadScriptOnExecution()) {
-            createExecutor = getScriptExecutor(config.getCreateScript(), config.getCreateScriptFileName());
+            createExecutor = getScriptExecutor(config.getCreateScriptFileName());
             LOG.ok("Create script loaded");
         }
         if (createExecutor != null) {
@@ -336,7 +338,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
             final OperationOptions options) {
 
         if (config.isReloadScriptOnExecution()) {
-            updateExecutor = getScriptExecutor(config.getUpdateScript(), config.getUpdateScriptFileName());
+            updateExecutor = getScriptExecutor(config.getUpdateScriptFileName());
             LOG.ok("Update ({0}) script loaded", method);
         }
         if (updateExecutor != null) {
@@ -441,7 +443,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
             final OperationOptions options) {
 
         if (config.isReloadScriptOnExecution()) {
-            deleteExecutor = getScriptExecutor(config.getDeleteScript(), config.getDeleteScriptFileName());
+            deleteExecutor = getScriptExecutor(config.getDeleteScriptFileName());
             LOG.ok("Delete script loaded");
         }
         if (deleteExecutor != null) {
@@ -483,7 +485,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
 
         if (config.isReloadScriptOnExecution()) {
             authenticateExecutor = getScriptExecutor(
-                    config.getAuthenticateScript(), config.getAuthenticateScriptFileName());
+                    config.getAuthenticateScriptFileName());
             LOG.ok("Authenticate script loaded");
         }
         if (authenticateExecutor != null) {
@@ -525,7 +527,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
 
         if (config.isReloadScriptOnExecution()) {
             resolveUsernameExecutor = getScriptExecutor(
-                    config.getResolveUsernameScript(), config.getResolveUsernameScriptFileName());
+                    config.getResolveUsernameScriptFileName());
             LOG.ok("ResolveUsername script loaded");
         }
         if (resolveUsernameExecutor != null) {
@@ -561,7 +563,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
     public Schema schema() {
         SchemaBuilder scmb = new SchemaBuilder(getClass());
         if (config.isReloadScriptOnExecution()) {
-            schemaExecutor = getScriptExecutor("", config.getSchemaScriptFileName());
+            schemaExecutor = getScriptExecutor(config.getSchemaScriptFileName());
         }
         if (schemaExecutor != null) {
             Map<String, Object> arguments = buildArguments();
@@ -589,7 +591,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
             final OperationOptions options) {
 
         if (config.isReloadScriptOnExecution()) {
-            searchExecutor = getScriptExecutor(config.getSearchScript(), config.getSearchScriptFileName());
+            searchExecutor = getScriptExecutor(config.getSearchScriptFileName());
             LOG.ok("Search script loaded");
         }
         if (searchExecutor != null) {
@@ -630,7 +632,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
             final OperationOptions options) {
 
         if (config.isReloadScriptOnExecution()) {
-            syncExecutor = getScriptExecutor(config.getSyncScript(), config.getSyncScriptFileName());
+            syncExecutor = getScriptExecutor(config.getSyncScriptFileName());
             LOG.ok("Sync script loaded");
         }
         if (syncExecutor != null) {
@@ -666,7 +668,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
     @Override
     public SyncToken getLatestSyncToken(final ObjectClass objectClass) {
         if (config.isReloadScriptOnExecution()) {
-            syncExecutor = getScriptExecutor(config.getSyncScript(), config.getSyncScriptFileName());
+            syncExecutor = getScriptExecutor(config.getSyncScriptFileName());
             LOG.ok("Sync script loaded");
         }
         if (syncExecutor != null) {
@@ -738,7 +740,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
         config.validate();
 
         if (config.isReloadScriptOnExecution()) {
-            testExecutor = getScriptExecutor(config.getTestScript(), config.getTestScriptFileName());
+            testExecutor = getScriptExecutor(config.getTestScriptFileName());
             LOG.ok("Test script loaded");
         }
         if (testExecutor != null) {
@@ -885,14 +887,5 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
                 // we have a null uid... mmmm....
             }
         }
-    }
-
-    protected boolean checkReloadScript(
-            final ScriptExecutor scriptExecutor,
-            final String scriptString,
-            final String scriptFileName) {
-
-        return (StringUtil.isNotBlank(scriptFileName) || StringUtil.isNotBlank(scriptString))
-                && (scriptExecutor == null || config.isReloadScriptOnExecution());
     }
 }

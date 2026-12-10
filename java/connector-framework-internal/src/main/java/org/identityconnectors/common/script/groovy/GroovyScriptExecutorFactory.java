@@ -62,6 +62,7 @@ public class GroovyScriptExecutorFactory extends ScriptExecutorFactory {
             try {
                 cc.addCompilationCustomizers(new RejectASTTransformsCustomizer(), new SandboxTransformer());
                 cc.setDisabledGlobalASTTransformations(Set.of(GrabAnnotationTransformation.class.getName()));
+                GroovySandboxCompatibility.patchOperatorMappings();
 
                 try (InputStream in = loader.getResourceAsStream("META-INF/groovy.blacklist");
                         Reader reader = new InputStreamReader(in)) {
@@ -82,7 +83,7 @@ public class GroovyScriptExecutorFactory extends ScriptExecutorFactory {
         public Object execute(final Map<String, Object> arguments) throws Exception {
             GroovyInterceptor interceptor = null;
             try {
-                interceptor = new SandboxInterceptor(blacklist);
+                interceptor = new SandboxInterceptorWrapper(new SandboxInterceptor(blacklist));
                 interceptor.register();
             } catch (NoClassDefFoundError noClassDefFound) {
                 // ignore
