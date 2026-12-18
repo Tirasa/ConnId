@@ -32,6 +32,7 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Random;
 import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -559,14 +560,17 @@ public final class StringUtil {
      * @param separator
      * @return
      * @since 1.3
+     * @deprecated Use {@link String#join(CharSequence, Iterable)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static String join(final Collection<String> collection, final char separator) {
         if (collection == null) {
             return null;
         }
 
-        return join(collection.toArray(new String[collection.size()]), separator, 0, collection
-                .size());
+        return collection.stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(String.valueOf(separator)));
     }
 
     /**

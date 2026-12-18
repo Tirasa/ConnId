@@ -28,7 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.identityconnectors.common.CollectionUtil;
+import java.util.HashMap;
+import java.util.Map;
 import org.identityconnectors.common.script.ScriptExecutor;
 import org.identityconnectors.common.script.ScriptExecutorFactory;
 import org.junit.jupiter.api.Test;
@@ -48,11 +49,17 @@ public class GroovyScriptExecutorFactoryTests {
     public void testWithVariables() throws Exception {
         Object actual;
         ScriptExecutor ex = getScriptExecutor("return y != null ? y : x;");
-        actual = ex.execute(CollectionUtil.<String, Object>newMap("x", 1, "y", null));
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("x", 1);
+        vars.put("y", null);
+        actual = ex.execute(vars);
         assertEquals(actual, 1);
-        actual = ex.execute(CollectionUtil.<String, Object>newMap("x", 1, "y", 2));
+        actual = ex.execute(Map.<String, Object>of("x", 1, "y", 2));
         assertEquals(actual, 2);
-        actual = ex.execute(CollectionUtil.<String, Object>newMap("x", 3, "y", null));
+        vars = new HashMap<>();
+        vars.put("x", 3);
+        vars.put("y", null);
+        actual = ex.execute(vars);
         assertEquals(actual, 3);
     }
 
@@ -110,7 +117,7 @@ public class GroovyScriptExecutorFactoryTests {
         try {
             ScriptExecutor ex = getScriptExecutor("f.delete()");
             assertThrows(SecurityException.class,
-                    () -> ex.execute(CollectionUtil.<String, Object>newMap("f", file.toFile())));
+                    () -> ex.execute(Map.<String, Object>of("f", file.toFile())));
         } finally {
             Files.deleteIfExists(file);
         }

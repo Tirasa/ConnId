@@ -227,7 +227,7 @@ public class StringUtilTests {
     @Test
     public void testParseLine() {
         List<Object> values;
-        values = CollectionUtil.<Object>newReadOnlyList("bob", "george", 4, 23, 230948);
+        values = List.<Object>of("bob", "george", 4, 23, 230948);
         parseLineTest(textq, fieldd, values);
 
     }

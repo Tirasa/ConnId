@@ -30,7 +30,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import org.identityconnectors.common.Assertions;
-import org.identityconnectors.common.CollectionUtil;
 
 /**
  * Builder class to create a {@link ConnectorObject}.
@@ -149,15 +148,15 @@ public final class ConnectorObjectBuilder {
         if (attributeMap.isEmpty()) {
             throw new IllegalStateException("No attributes set!");
         }
-        Set<Attribute> attrs = CollectionUtil.newReadOnlySet(attributeMap.values());
+        Set<Attribute> attrs = Set.copyOf(attributeMap.values());
         return new ConnectorObject(objectClass, attrs);
     }
 
     public ConnectorObjectIdentification buildIdentification() {
-        return new ConnectorObjectIdentification(objectClass, CollectionUtil.newReadOnlySet(attributeMap.values()));
+        return new ConnectorObjectIdentification(objectClass, Set.copyOf(attributeMap.values()));
     }
 
     public EmbeddedObject buildEmbedded() {
-        return new EmbeddedObject(objectClass, CollectionUtil.newReadOnlySet(attributeMap.values()));
+        return new EmbeddedObject(objectClass, Set.copyOf(attributeMap.values()));
     }
 }

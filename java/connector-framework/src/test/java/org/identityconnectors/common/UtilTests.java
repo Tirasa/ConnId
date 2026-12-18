@@ -37,6 +37,7 @@ public class UtilTests {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void testGetMethodName() {
         String actual = ReflectionUtil.getMethodName(1);
         assertEquals(actual, "testGetMethodName");

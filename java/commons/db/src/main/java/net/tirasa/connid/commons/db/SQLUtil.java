@@ -53,7 +53,6 @@ import javax.naming.NamingException;
 import javax.sql.DataSource;
 import org.identityconnectors.common.Assertions;
 import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.security.GuardedString;
@@ -481,7 +480,7 @@ public final class SQLUtil {
         // convert from Blob to byte[]
         InputStream is = blobValue.getBinaryStream();
         try {
-            newValue = IOUtil.readInputStreamBytes(is, true);
+            newValue = is.readAllBytes();
         } catch (IOException e) {
             throw ConnectorException.wrap(e);
         } finally {

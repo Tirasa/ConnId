@@ -25,6 +25,7 @@
 package org.identityconnectors.framework.common.objects.filter;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedList;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.common.objects.BaseObject;
@@ -97,7 +98,7 @@ public final class AndFilter extends CompositeFilter {
 
     @Override
     public Collection<Filter> getFilters() {
-        return CollectionUtil.asReadOnlyList(subFilters);
+        return Collections.unmodifiableList(subFilters);
     }
 
     @Override

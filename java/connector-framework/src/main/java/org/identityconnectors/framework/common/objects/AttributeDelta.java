@@ -113,9 +113,9 @@ public class AttributeDelta extends BaseAttributeDelta {
         }
 
         // copy to prevent corruption..
-        this.valuesToAdd = valuesToAdd == null ? null : CollectionUtil.newReadOnlyList(valuesToAdd);
-        this.valuesToRemove = valuesToRemove == null ? null : CollectionUtil.newReadOnlyList(valuesToRemove);
-        this.valuesToReplace = valuesToReplace == null ? null : CollectionUtil.newReadOnlyList(valuesToReplace);
+        this.valuesToAdd = valuesToAdd == null ? null : List.copyOf(valuesToAdd);
+        this.valuesToRemove = valuesToRemove == null ? null : List.copyOf(valuesToRemove);
+        this.valuesToReplace = valuesToReplace == null ? null : List.copyOf(valuesToReplace);
     }
 
     // Needs to be present for backwards binary compatibility.

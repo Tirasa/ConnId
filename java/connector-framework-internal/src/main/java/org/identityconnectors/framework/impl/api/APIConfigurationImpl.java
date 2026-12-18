@@ -29,7 +29,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.pooling.ObjectPoolConfiguration;
 import org.identityconnectors.framework.api.APIConfiguration;
 import org.identityconnectors.framework.api.ResultsHandlerConfiguration;
@@ -192,7 +191,7 @@ public class APIConfigurationImpl implements APIConfiguration {
      */
     @Override
     public Set<Class<? extends APIOperation>> getSupportedOperations() {
-        return CollectionUtil.newReadOnlySet(supportedOperations);
+        return supportedOperations == null ? Set.of() : Set.copyOf(supportedOperations);
     }
 
     /**

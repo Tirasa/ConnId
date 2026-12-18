@@ -27,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.common.objects.ConnectorMessages;
 import org.identityconnectors.framework.spi.Configuration;
 import org.junit.jupiter.api.Test;
@@ -40,7 +39,7 @@ public class TestHelpersImplTests {
         // There is no "foo" property in the config bean. We want to ensure
         // that fillConfiguration() does not fail for unknown properties.
         Map<String, ? extends Object> configData =
-                CollectionUtil.newMap("host", "example.com", "port", 1234, "foo", "bar");
+                Map.<String, Object>of("host", "example.com", "port", 1234, "foo", "bar");
         new TestHelpersImpl().fillConfiguration(testConfig, configData);
 
         assertEquals("example.com", testConfig.getHost());

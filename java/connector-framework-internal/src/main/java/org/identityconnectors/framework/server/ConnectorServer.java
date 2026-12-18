@@ -28,7 +28,6 @@ import java.net.InetAddress;
 import java.net.URL;
 import java.util.List;
 import javax.net.ssl.KeyManager;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
 
 /**
@@ -90,7 +89,7 @@ public abstract class ConnectorServer {
      * The key. managers to use for the connection. If empty, uses JVM defaults.
      * Ignored for non-SSL.
      */
-    private List<KeyManager> keyManagers = CollectionUtil.newReadOnlyList();
+    private List<KeyManager> keyManagers = List.of();
 
     /**
      * Get the singleton instance of the {@link ConnectorServer}.
@@ -268,7 +267,7 @@ public abstract class ConnectorServer {
      */
     public void setKeyManagers(final List<KeyManager> keyManagers) {
         assertNotStarted();
-        this.keyManagers = CollectionUtil.newReadOnlyList(keyManagers);
+        this.keyManagers = keyManagers == null ? List.of() : List.copyOf(keyManagers);
     }
 
     /**
@@ -287,7 +286,7 @@ public abstract class ConnectorServer {
      */
     public void setBundleURLs(final List<URL> urls) {
         assertNotStarted();
-        bundleURLs = CollectionUtil.newReadOnlyList(urls);
+        bundleURLs = urls == null ? List.of() : List.copyOf(urls);
     }
 
     /**

@@ -77,7 +77,7 @@ public final class ObjectClassInfo extends LightweightObjectClassInfo {
 
         super(type, isContainer, isAuxiliary, isEmbedded, description);
 
-        this.attributeInfos = CollectionUtil.newReadOnlySet(attrInfo);
+        this.attributeInfos = attrInfo == null ? Set.of() : Set.copyOf(attrInfo);
         // check to make sure name exists and if not throw
         Map<String, AttributeInfo> map = AttributeInfoUtil.toMap(attrInfo);
         if (!map.containsKey(Name.NAME)) {
@@ -86,7 +86,7 @@ public final class ObjectClassInfo extends LightweightObjectClassInfo {
     }
 
     public Set<AttributeInfo> getAttributeInfo() {
-        return CollectionUtil.newReadOnlySet(attributeInfos);
+        return attributeInfos == null ? Set.of() : Set.copyOf(attributeInfos);
     }
 
     @Override

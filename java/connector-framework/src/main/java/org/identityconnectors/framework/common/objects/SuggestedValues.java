@@ -25,7 +25,6 @@ package org.identityconnectors.framework.common.objects;
 
 import java.util.List;
 import java.util.Objects;
-import org.identityconnectors.common.CollectionUtil;
 
 /**
  * List of suggested values, with openness specification.
@@ -61,7 +60,7 @@ public class SuggestedValues {
                     "List of suggested values cannot be null, use empty list to indicate no values");
         }
         // copy to prevent corruption..
-        this.values = CollectionUtil.newReadOnlyList(values);
+        this.values = List.copyOf(values);
         this.openness = openness;
     }
 

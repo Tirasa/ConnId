@@ -24,9 +24,9 @@
  */
 package org.identityconnectors.framework.common.objects;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.framework.api.operations.CreateApiOp;
 import org.identityconnectors.framework.api.operations.DeleteApiOp;
@@ -81,13 +81,13 @@ public final class Uid extends Attribute {
     private final Name nameHint;
 
     public Uid(String value) {
-        super(NAME, CollectionUtil.<Object>newReadOnlyList(check(value)));
+        super(NAME, List.of(check(value)));
         revision = null;
         nameHint = null;
     }
 
     public Uid(String value, String revision) {
-        super(NAME, CollectionUtil.<Object>newReadOnlyList(check(value)));
+        super(NAME, List.of(check(value)));
         if (StringUtil.isBlank(revision)) {
             throw new IllegalArgumentException("Revision value must not be blank!");
         }
@@ -96,13 +96,13 @@ public final class Uid extends Attribute {
     }
 
     public Uid(String value, Name nameHint) {
-        super(NAME, CollectionUtil.<Object>newReadOnlyList(check(value)));
+        super(NAME, List.of(check(value)));
         this.revision = null;
         this.nameHint = nameHint;
     }
 
     public Uid(String value, String revision, Name nameHint) {
-        super(NAME, CollectionUtil.<Object>newReadOnlyList(check(value)));
+        super(NAME, List.of(check(value)));
         if (StringUtil.isBlank(revision)) {
             throw new IllegalArgumentException("Revision value must not be blank!");
         }

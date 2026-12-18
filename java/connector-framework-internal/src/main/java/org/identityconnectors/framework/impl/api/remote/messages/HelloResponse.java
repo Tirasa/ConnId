@@ -23,10 +23,10 @@
  */
 package org.identityconnectors.framework.impl.api.remote.messages;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.api.ConnectorKey;
 import org.identityconnectors.framework.impl.api.remote.RemoteConnectorInfoImpl;
 
@@ -58,9 +58,9 @@ public class HelloResponse implements Message {
     public HelloResponse(Throwable exception, Map<String, Object> serverInfo,
             List<ConnectorKey> connectorKeys, List<RemoteConnectorInfoImpl> connectorInfos) {
         this.exception = exception;
-        this.serverInfo = CollectionUtil.asReadOnlyMap(serverInfo);
-        this.connectorKeys = CollectionUtil.newReadOnlyList(connectorKeys);
-        this.connectorInfos = CollectionUtil.newReadOnlyList(connectorInfos);
+        this.serverInfo = serverInfo == null ? Map.<String, Object>of() : Collections.unmodifiableMap(serverInfo);
+        this.connectorKeys = connectorKeys == null ? List.of() : List.copyOf(connectorKeys);
+        this.connectorInfos = connectorInfos == null ? List.of() : List.copyOf(connectorInfos);
     }
 
     public Throwable getException() {

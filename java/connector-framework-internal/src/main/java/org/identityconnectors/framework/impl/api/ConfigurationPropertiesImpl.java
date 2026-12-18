@@ -34,7 +34,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.api.ConfigurationProperties;
 import org.identityconnectors.framework.api.ConfigurationProperty;
 
@@ -100,7 +99,7 @@ public class ConfigurationPropertiesImpl implements ConfigurationProperties {
     @Override
     public List<String> getPropertyNames() {
         List<String> names = new ArrayList<>(properties.keySet());
-        return CollectionUtil.newReadOnlyList(names);
+        return List.copyOf(names);
     }
 
     /**

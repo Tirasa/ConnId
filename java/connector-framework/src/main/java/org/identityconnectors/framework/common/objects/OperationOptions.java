@@ -25,8 +25,8 @@
  */
 package org.identityconnectors.framework.common.objects;
 
+import java.util.Collections;
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.PrettyStringBuilder;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.operations.ScriptOnResourceApiOp;
@@ -197,7 +197,7 @@ public final class OperationOptions {
         @SuppressWarnings("unchecked")
         Map<String, Object> operationOptionsClone =
                 (Map<String, Object>) SerializerUtil.cloneObject(operationOptions);
-        this.operationOptions = CollectionUtil.asReadOnlyMap(operationOptionsClone);
+        this.operationOptions = Collections.unmodifiableMap(operationOptionsClone);
     }
 
     /**

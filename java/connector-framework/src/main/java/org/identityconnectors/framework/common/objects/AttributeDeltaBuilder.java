@@ -25,9 +25,9 @@ package org.identityconnectors.framework.common.objects;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.operations.CreateApiOp;
@@ -166,7 +166,7 @@ public class AttributeDeltaBuilder {
      * is being built.
      */
     public List<Object> getValuesToAdd() {
-        return valuesToAdd == null ? null : CollectionUtil.asReadOnlyList(valuesToAdd);
+        return valuesToAdd == null ? null : Collections.unmodifiableList(valuesToAdd);
     }
 
     /**
@@ -177,7 +177,7 @@ public class AttributeDeltaBuilder {
      * that is being built.
      */
     public List<Object> getValueToRemove() {
-        return valuesToRemove == null ? null : CollectionUtil.asReadOnlyList(valuesToRemove);
+        return valuesToRemove == null ? null : Collections.unmodifiableList(valuesToRemove);
     }
 
     /**
@@ -188,7 +188,7 @@ public class AttributeDeltaBuilder {
      * being built.
      */
     public List<Object> getValueToReplace() {
-        return valuesToReplace == null ? null : CollectionUtil.asReadOnlyList(valuesToReplace);
+        return valuesToReplace == null ? null : Collections.unmodifiableList(valuesToReplace);
     }
 
     /**

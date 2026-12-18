@@ -40,7 +40,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.ReflectionUtil;
 import org.identityconnectors.common.StringUtil;
@@ -153,7 +152,7 @@ public final class FrameworkUtil {
      * Return all the known {@link SPIOperation}s.
      */
     public static Set<Class<? extends SPIOperation>> allSPIOperations() {
-        return CollectionUtil.newReadOnlySet(SPI_TO_API.keySet());
+        return Set.copyOf(SPI_TO_API.keySet());
     }
 
     /**
@@ -165,7 +164,7 @@ public final class FrameworkUtil {
         // add Get/Validate because it doesn't have a corresponding SPI.
         set.add(GetApiOp.class);
         set.add(ValidateApiOp.class);
-        return CollectionUtil.newReadOnlySet(set);
+        return set == null ? Set.of() : Set.copyOf(set);
     }
 
     /**

@@ -25,7 +25,6 @@
 package org.identityconnectors.framework.common.objects;
 
 import java.util.Set;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.spi.Connector;
 import org.identityconnectors.framework.spi.operations.CreateOp;
 
@@ -105,13 +104,13 @@ public final class OperationalAttributes {
     // =======================================================================
     // Helper Methods..
     // =======================================================================
-    public static final Set<String> OPERATIONAL_ATTRIBUTE_NAMES = CollectionUtil.newReadOnlySet(
+    public static final Set<String> OPERATIONAL_ATTRIBUTE_NAMES = Set.of(
             LOCK_OUT_NAME, ENABLE_NAME, ENABLE_DATE_NAME, DISABLE_DATE_NAME,
             PASSWORD_EXPIRATION_DATE_NAME, PASSWORD_NAME, CURRENT_PASSWORD_NAME,
             PASSWORD_EXPIRED_NAME, FORCE_PASSWORD_CHANGE_NAME);
 
     public static Set<String> getOperationalAttributeNames() {
-        return CollectionUtil.newReadOnlySet(OPERATIONAL_ATTRIBUTE_NAMES);
+        return Set.copyOf(OPERATIONAL_ATTRIBUTE_NAMES);
     }
 
     public static boolean isOperationalAttribute(Attribute attr) {

@@ -115,25 +115,25 @@ public final class ReflectionUtil {
      * @param clazz class to inspect for the package.
      * @return package for the class provided.
      * @throws NullPointerException if clazz is <code>null</code>.
+     * @deprecated Use {@link Class#getPackageName()} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static String getPackage(final Class<?> clazz) {
-        final String name = clazz.getName();
-        return name.substring(0, name.lastIndexOf('.'));
+        return clazz.getPackageName();
     }
 
     /**
      * Determine the method name for the calling class.
+     *
+     * @param depth the stack depth of the method whose name is requested
+     * @return the method name at the given stack depth, or {@code unknown} if not available
+     * @deprecated Use {@link StackWalker} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static String getMethodName(final int depth) {
-        // Hack (?) to get the stack trace.
-        final Throwable dummyException = new Throwable();
-        final StackTraceElement[] locations = dummyException.getStackTrace();
-        // caller will be the depth element
-        String method = "unknown";
-        if (locations != null && locations.length > depth) {
-            final StackTraceElement caller = locations[depth];
-            method = caller.getMethodName();
-        }
-        return method;
+        return StackWalker.getInstance().walk(frames -> frames.skip(depth)
+                .findFirst()
+                .map(StackWalker.StackFrame::getMethodName)
+                .orElse("unknown"));
     }
 }

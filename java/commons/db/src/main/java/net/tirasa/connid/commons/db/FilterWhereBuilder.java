@@ -24,8 +24,8 @@
 package net.tirasa.connid.commons.db;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 
 /**
  * The Filter Where builder is component intended to be used within subclass of *
@@ -82,7 +82,7 @@ public class FilterWhereBuilder {
      * @return the params
      */
     public List<SQLParam> getParams() {
-        return CollectionUtil.asReadOnlyList(params);
+        return Collections.unmodifiableList(params);
     }
 
     /**

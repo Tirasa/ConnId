@@ -57,7 +57,7 @@ public abstract class BaseObject {
      */
     public Set<Attribute> getAttributes() {
         // create a copy/unmodifiable set..
-        return CollectionUtil.newReadOnlySet(this.attributeMap.values());
+        return Set.copyOf(this.attributeMap.values());
     }
 
     /**

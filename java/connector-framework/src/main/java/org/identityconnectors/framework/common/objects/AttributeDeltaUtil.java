@@ -25,12 +25,15 @@ package org.identityconnectors.framework.common.objects;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.SortedMap;
 import org.identityconnectors.common.Assertions;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.security.GuardedByteArray;
@@ -406,11 +409,11 @@ public final class AttributeDeltaUtil {
      * <strong>null</strong>.
      */
     public static Map<String, AttributeDelta> toMap(final Collection<? extends AttributeDelta> attributesDelta) {
-        final Map<String, AttributeDelta> ret = CollectionUtil.<AttributeDelta>newCaseInsensitiveMap();
+        final SortedMap<String, AttributeDelta> ret = CollectionUtil.<AttributeDelta>newCaseInsensitiveMap();
         for (AttributeDelta attr : attributesDelta) {
             ret.put(attr.getName(), attr);
         }
-        return CollectionUtil.asReadOnlyMap(ret);
+        return Collections.unmodifiableSortedMap(ret);
     }
 
     /**
@@ -586,7 +589,7 @@ public final class AttributeDeltaUtil {
      */
     public static AttributeDelta find(final String name, final Set<AttributeDelta> attrsDelta) {
         Assertions.nullCheck(name, "name");
-        final Set<AttributeDelta> set = CollectionUtil.nullAsEmpty(attrsDelta);
+        final Set<AttributeDelta> set = Objects.requireNonNullElseGet(attrsDelta, HashSet::new);
         for (AttributeDelta attrDelta : set) {
             if (attrDelta.is(name)) {
                 return attrDelta;

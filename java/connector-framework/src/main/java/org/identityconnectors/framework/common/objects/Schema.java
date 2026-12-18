@@ -23,8 +23,10 @@
  */
 package org.identityconnectors.framework.common.objects;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.identityconnectors.common.Assertions;
 import org.identityconnectors.common.CollectionUtil;
@@ -72,24 +74,24 @@ public final class Schema {
             Set<OperationOptionInfo> options,
             Map<Class<? extends APIOperation>, Set<ObjectClassInfo>> supportedObjectClassesByOperation,
             Map<Class<? extends APIOperation>, Set<OperationOptionInfo>> supportedOptionsByOperation) {
-        declaredObjectClasses = CollectionUtil.newReadOnlySet(info);
-        declaredOperationOptions = CollectionUtil.newReadOnlySet(options);
+        declaredObjectClasses = Set.copyOf(Objects.requireNonNullElse(info, Set.of()));
+        declaredOperationOptions = Set.copyOf(Objects.requireNonNullElse(options, Set.of()));
 
         Map<Class<? extends APIOperation>, Set<ObjectClassInfo>> ops2cli = new HashMap<>();
         supportedObjectClassesByOperation.entrySet().forEach((entry) -> {
             Class<? extends APIOperation> op = entry.getKey();
-            Set<ObjectClassInfo> resolvedClasses = CollectionUtil.newReadOnlySet(entry.getValue());
+            Set<ObjectClassInfo> resolvedClasses = Set.copyOf(entry.getValue());
             ops2cli.put(op, resolvedClasses);
         });
-        this.supportedObjectClassesByOperation = CollectionUtil.asReadOnlyMap(ops2cli);
+        this.supportedObjectClassesByOperation = Collections.unmodifiableMap(ops2cli);
 
         Map<Class<? extends APIOperation>, Set<OperationOptionInfo>> ops2ooi = new HashMap<>();
         supportedOptionsByOperation.entrySet().forEach((entry) -> {
             Class<? extends APIOperation> op = entry.getKey();
-            Set<OperationOptionInfo> resolvedClasses = CollectionUtil.newReadOnlySet(entry.getValue());
+            Set<OperationOptionInfo> resolvedClasses = Set.copyOf(entry.getValue());
             ops2ooi.put(op, resolvedClasses);
         });
-        this.supportedOptionsByOperation = CollectionUtil.asReadOnlyMap(ops2ooi);
+        this.supportedOptionsByOperation = Collections.unmodifiableMap(ops2ooi);
     }
 
     /**

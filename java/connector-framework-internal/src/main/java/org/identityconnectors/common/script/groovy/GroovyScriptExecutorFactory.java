@@ -30,10 +30,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import org.codehaus.groovy.control.CompilerConfiguration;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.script.ScriptExecutor;
 import org.identityconnectors.common.script.ScriptExecutorFactory;
@@ -89,7 +89,7 @@ public class GroovyScriptExecutorFactory extends ScriptExecutorFactory {
             }
 
             try {
-                groovyScript.setBinding(new Binding(CollectionUtil.nullAsEmpty(arguments)));
+                groovyScript.setBinding(new Binding(arguments == null ? new HashMap<>() : arguments));
                 return groovyScript.run();
             } finally {
                 if (interceptor != null) {

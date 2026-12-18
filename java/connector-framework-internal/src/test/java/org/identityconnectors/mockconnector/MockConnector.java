@@ -25,7 +25,6 @@ package org.identityconnectors.mockconnector;
 import java.util.ArrayList;
 import java.util.List;
 import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.common.ReflectionUtil;
 import org.identityconnectors.framework.common.objects.Schema;
 import org.identityconnectors.framework.spi.Configuration;
 import org.identityconnectors.framework.spi.Connector;
@@ -101,7 +100,10 @@ public class MockConnector implements Connector, SchemaOp {
      * Adds the call to the internal call pattern.
      */
     public static void addCall(Object... args) {
-        String methodName = ReflectionUtil.getMethodName(2);
+        String methodName = StackWalker.getInstance().walk(frames -> frames.skip(1)
+                .findFirst()
+                .map(StackWalker.StackFrame::getMethodName)
+                .orElse("unknown"));
         CALL_PATTERN.add(new Call(methodName, args));
     }
 }

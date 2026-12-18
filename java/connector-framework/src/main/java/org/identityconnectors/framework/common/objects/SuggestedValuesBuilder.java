@@ -26,8 +26,8 @@ package org.identityconnectors.framework.common.objects;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 
 /**
  * Builder for instances of {@link SuggestedValues}.
@@ -92,7 +92,7 @@ public final class SuggestedValuesBuilder {
      * @return current values of the SuggestedValues instance that is being built.
      */
     public List<Object> getValues() {
-        return values == null ? null : CollectionUtil.asReadOnlyList(values);
+        return values == null ? null : Collections.unmodifiableList(values);
     }
 
     /**

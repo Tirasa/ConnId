@@ -23,6 +23,8 @@
 package net.tirasa.connid.commons.scripted;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
@@ -33,7 +35,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.script.ScriptExecutor;
@@ -158,7 +159,7 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
         ScriptExecutor scriptExec = null;
         try {
             if (scriptFileName != null) {
-                scriptCode = IOUtil.readFileUTF8(Path.of(resolveVariables(scriptFileName)));
+                scriptCode = Files.readString(Path.of(resolveVariables(scriptFileName)), StandardCharsets.UTF_8);
                 if (scriptCode.length() > 0) {
                     scriptExec = factory.newScriptExecutor(getClass().getClassLoader(), scriptCode, true);
                 }

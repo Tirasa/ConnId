@@ -34,6 +34,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.SortedMap;
@@ -118,36 +119,57 @@ public final class CollectionUtil {
      * @param c collection to check
      * @param <T> the type of the collection
      * @return if null new {@link HashSet} otherwise the parameter that was passed in or
+     * @deprecated Use {@link Objects#requireNonNullElseGet(Object, java.util.function.Supplier)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> Collection<T> nullAsEmpty(Collection<T> c) {
-        return c == null ? new HashSet<>() : c;
+        return Objects.requireNonNullElseGet(c, HashSet::new);
     }
 
     /**
      * Protects from <code>null</code> and returns a new instance of
      * {@link HashMap} if the parameter <code>map</code> is <code>null</code>.
      * Otherwise return the parameter that was passed in.
+     *
+     * @param map map to check
+     * @param <T> the type of the map keys
+     * @param <K> the type of the map values
+     * @return if null a new {@link HashMap} otherwise the parameter that was passed in
+     * @deprecated Use {@link Objects#requireNonNullElseGet(Object, java.util.function.Supplier)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> nullAsEmpty(Map<T, K> map) {
-        return (map == null) ? new HashMap<>() : map;
+        return Objects.requireNonNullElseGet(map, HashMap::new);
     }
 
     /**
      * Protects from <code>null</code> and returns a new instance of
      * {@link HashSet} if the parameter <code>set</code> is <code>null</code>.
      * Otherwise return the parameter that was passed in.
+     *
+     * @param set set to check
+     * @param <T> the type of the set
+     * @return if null a new {@link HashSet} otherwise the parameter that was passed in
+     * @deprecated Use {@link Objects#requireNonNullElseGet(Object, java.util.function.Supplier)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> Set<T> nullAsEmpty(Set<T> set) {
-        return (set == null) ? new HashSet<>() : set;
+        return Objects.requireNonNullElseGet(set, HashSet::new);
     }
 
     /**
      * Protects from <code>null</code> and returns a new instance of
      * {@link ArrayList} if the parameter <code>list</code> is <code>null</code>
      * . Otherwise return the parameter that was passed in.
+     *
+     * @param list list to check
+     * @param <T> the type of the list
+     * @return if null a new {@link ArrayList} otherwise the parameter that was passed in
+     * @deprecated Use {@link Objects#requireNonNullElseGet(Object, java.util.function.Supplier)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> List<T> nullAsEmpty(final List<T> list) {
-        return (list == null) ? new ArrayList<>() : list;
+        return Objects.requireNonNullElseGet(list, ArrayList::new);
     }
 
     /**
@@ -162,25 +184,54 @@ public final class CollectionUtil {
      * Use {@link HashSet} to create a unique {@link Collection} based on the
      * one passed in. The method protects against <strong>null</strong>. The
      * returned {@link Collection} is unmodifiable.
+     *
+     * @param c the collection to deduplicate
+     * @param <T> the type of the collection
+     * @return an unmodifiable set containing the unique elements of the given collection
+     * @deprecated Use {@link Set#copyOf(Collection)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> Collection<T> unique(final Collection<T> c) {
-        return Collections.<T>unmodifiableSet(newSet(c));
+        return Set.copyOf(Objects.requireNonNullElse(c, List.<T>of()));
     }
 
+    /**
+     * @param map the map to copy
+     * @param <T> the type of the map keys
+     * @param <K> the type of the map values
+     * @return an unmodifiable copy of the given map
+     * @deprecated Use {@link Map#copyOf(Map)} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newReadOnlyMap(Map<T, K> map) {
-        return Collections.unmodifiableMap(new HashMap<>(nullAsEmpty(map)));
+        return Map.copyOf(Objects.requireNonNullElse(map, Map.<T, K>of()));
     }
 
+    /**
+     * @param map the map to wrap
+     * @param <T> the type of the map keys
+     * @param <K> the type of the map values
+     * @return an unmodifiable view of the given map
+     * @deprecated Use {@link Collections#unmodifiableMap(Map)} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> asReadOnlyMap(Map<T, K> map) {
         if (map instanceof SortedMap) {
             @SuppressWarnings("unchecked")
             SortedMap<T, K> sortedMap = (SortedMap) map;
             return Collections.unmodifiableSortedMap(sortedMap);
         } else {
-            return Collections.unmodifiableMap(nullAsEmpty(map));
+            return Collections.unmodifiableMap(Objects.requireNonNullElseGet(map, HashMap::new));
         }
     }
 
+    /**
+     * @param kv key/value pairs
+     * @param <T> the type of the keys and values
+     * @return an unmodifiable map built from the given key/value pairs
+     * @deprecated Build a {@link Map} and use {@link Map#copyOf(Map)} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T> Map<T, T> newReadOnlyMap(T[][] kv) {
         Map<T, T> map = new HashMap<>();
         for (int i = 0; kv != null && i < kv.length; i++) {
@@ -188,7 +239,7 @@ public final class CollectionUtil {
             T value = kv[i][1];
             map.put(key, value);
         }
-        return Collections.<T, T>unmodifiableMap(map);
+        return Map.copyOf(map);
     }
 
     /**
@@ -220,41 +271,113 @@ public final class CollectionUtil {
                 ));
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entry
+     * @deprecated Use {@link Map#of(Object, Object)} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0) {
-        Map<T, K> map = new HashMap<>();
-        map.put(k0, v0);
-        return map;
+        return Map.of(k0, v0);
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param k1 second key
+     * @param v1 second value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entries
+     * @deprecated Use {@link Map#of(Object, Object, Object, Object)} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0, T k1, K v1) {
-        Map<T, K> map = newMap(k0, v0);
-        map.put(k1, v1);
-        return map;
+        return Map.of(k0, v0, k1, v1);
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param k1 second key
+     * @param v1 second value
+     * @param k2 third key
+     * @param v2 third value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entries
+     * @deprecated Use {@link Map#of} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0, T k1, K v1, T k2, K v2) {
-        Map<T, K> map = newMap(k0, v0, k1, v1);
-        map.put(k2, v2);
-        return map;
+        return Map.of(k0, v0, k1, v1, k2, v2);
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param k1 second key
+     * @param v1 second value
+     * @param k2 third key
+     * @param v2 third value
+     * @param k3 fourth key
+     * @param v3 fourth value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entries
+     * @deprecated Use {@link Map#of} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0, T k1, K v1, T k2, K v2, T k3, K v3) {
-        Map<T, K> map = newMap(k0, v0, k1, v1, k2, v2);
-        map.put(k3, v3);
-        return map;
+        return Map.of(k0, v0, k1, v1, k2, v2, k3, v3);
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param k1 second key
+     * @param v1 second value
+     * @param k2 third key
+     * @param v2 third value
+     * @param k3 fourth key
+     * @param v3 fourth value
+     * @param k4 fifth key
+     * @param v4 fifth value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entries
+     * @deprecated Use {@link Map#of} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0, T k1, K v1, T k2, K v2, T k3, K v3, T k4, K v4) {
-        Map<T, K> map = newMap(k0, v0, k1, v1, k2, v2, k3, v3);
-        map.put(k4, v4);
-        return map;
+        return Map.of(k0, v0, k1, v1, k2, v2, k3, v3, k4, v4);
     }
 
+    /**
+     * @param k0 first key
+     * @param v0 first value
+     * @param k1 second key
+     * @param v1 second value
+     * @param k2 third key
+     * @param v2 third value
+     * @param k3 fourth key
+     * @param v3 fourth value
+     * @param k4 fifth key
+     * @param v4 fifth value
+     * @param k5 sixth key
+     * @param v5 sixth value
+     * @param <T> the type of the keys
+     * @param <K> the type of the values
+     * @return an unmodifiable map containing the given entries
+     * @deprecated Use {@link Map#of} instead.
+     */
+    @Deprecated(since = "1.7.3")
     public static <T, K> Map<T, K> newMap(T k0, K v0, T k1, K v1, T k2, K v2, T k3, K v3, T k4,
             K v4, T k5, K v5) {
-        Map<T, K> map = newMap(k0, v0, k1, v1, k2, v2, k3, v3, k4, v4);
-        map.put(k5, v5);
-        return map;
+        return Map.of(k0, v0, k1, v1, k2, v2, k3, v3, k4, v4, k5, v5);
     }
 
     /**
@@ -282,7 +405,7 @@ public final class CollectionUtil {
      * Creates a set that can be modified from the {@link Collection} provided.
      */
     public static <T> Set<T> newSet(Collection<T> c) {
-        return new HashSet<>(CollectionUtil.nullAsEmpty(c));
+        return new HashSet<>(Objects.requireNonNullElse(c, List.<T>of()));
     }
 
     /**
@@ -301,17 +424,29 @@ public final class CollectionUtil {
 
     /**
      * Creates an unmodifiable set from a variable number arguments.
+     *
+     * @param arr the elements of the set
+     * @param <T> the type of the set
+     * @return an unmodifiable set containing the given elements
+     * @deprecated Use {@link Set#copyOf(Collection)} or {@link Set#of} instead.
      */
     @SafeVarargs
+    @Deprecated(since = "1.7.3")
     public static <T> Set<T> newReadOnlySet(T... arr) {
-        return Collections.unmodifiableSet(newSet(arr));
+        return arr == null ? Set.of() : Set.copyOf(Arrays.asList(arr));
     }
 
     /**
      * Creates an unmodifiable set from a {@link Collection}.
+     *
+     * @param c the collection to copy
+     * @param <T> the type of the set
+     * @return an unmodifiable set containing the elements of the given collection
+     * @deprecated Use {@link Set#copyOf(Collection)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> Set<T> newReadOnlySet(Collection<T> c) {
-        return Collections.unmodifiableSet(newSet(c));
+        return Set.copyOf(Objects.requireNonNullElse(c, List.<T>of()));
     }
 
     /**
@@ -349,7 +484,7 @@ public final class CollectionUtil {
      * value is backed by an {@link ArrayList}.
      */
     public static <T> List<T> newList(Collection<? extends T> c) {
-        return new ArrayList<>(CollectionUtil.nullAsEmpty(c));
+        return new ArrayList<>(Objects.requireNonNullElse(c, List.<T>of()));
     }
 
     /**
@@ -368,25 +503,42 @@ public final class CollectionUtil {
      * Create an unmodifiable {@link List} based on the {@link List} passed in
      * checks for null and returns an empty list if null is passed in. This one
      * insures that the order is maintained between lists.
+     *
+     * @param list the list to copy
+     * @param <T> the type of the list
+     * @return an unmodifiable copy of the given list
+     * @deprecated Use {@link List#copyOf(Collection)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> List<T> newReadOnlyList(final List<? extends T> list) {
-        List<T> l = new ArrayList<>(nullAsEmpty(list));
-        return Collections.unmodifiableList(l);
+        return List.copyOf(Objects.requireNonNullElse(list, List.<T>of()));
     }
 
     /**
      * Creates an unmodifiable {@link List} from a variable number arguments.
+     *
+     * @param obj the elements of the list
+     * @param <T> the type of the list
+     * @return an unmodifiable list containing the given elements
+     * @deprecated Use {@link List#copyOf(Collection)} or {@link List#of} instead.
      */
     @SafeVarargs
+    @Deprecated(since = "1.7.3")
     public static <T> List<T> newReadOnlyList(T... obj) {
-        return Collections.unmodifiableList(newList(obj));
+        return obj == null ? List.of() : List.of(obj);
     }
 
     /**
      * Creates an unmodifiable {@link List} from a collection.
+     *
+     * @param c the collection to copy
+     * @param <T> the type of the list
+     * @return an unmodifiable list containing the elements of the given collection
+     * @deprecated Use {@link List#copyOf(Collection)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> List<T> newReadOnlyList(final Collection<? extends T> c) {
-        return Collections.unmodifiableList(newList(c));
+        return List.copyOf(Objects.requireNonNullElse(c, List.<T>of()));
     }
 
     /**
@@ -395,12 +547,11 @@ public final class CollectionUtil {
      * @param <T> The type of the list
      * @param list The list or null.
      * @return A read-only proxy on the original list.
+     * @deprecated Use {@link Collections#unmodifiableList(List)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static <T> List<T> asReadOnlyList(List<T> list) {
-        if (list == null) {
-            list = new ArrayList<>();
-        }
-        return Collections.unmodifiableList(list);
+        return Collections.unmodifiableList(Objects.requireNonNullElseGet(list, ArrayList::new));
     }
 
     /**

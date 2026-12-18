@@ -27,6 +27,7 @@ import java.io.ByteArrayInputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.URL;
+import java.nio.file.Files;
 import java.security.KeyStore;
 import java.security.Principal;
 import java.security.PrivateKey;
@@ -39,7 +40,6 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509ExtendedKeyManager;
 import javax.net.ssl.X509ExtendedTrustManager;
 import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.common.security.SecurityUtil;
 import org.identityconnectors.framework.api.ConnectorFacadeFactory;
@@ -53,7 +53,7 @@ public class RemoteConnectorInfoManagerSSLTests extends ConnectorInfoManagerTest
 
     private KeyStore loadKeyStoreResource(String name) {
         try {
-            byte[] bytes = IOUtil.readFileBytes(getTestBundlesDir().toPath().resolve(name));
+            byte[] bytes = Files.readAllBytes(getTestBundlesDir().toPath().resolve(name));
             KeyStore store = KeyStore.getInstance("PKCS12");
             store.load(new ByteArrayInputStream(bytes), "changeit".toCharArray());
             return store;

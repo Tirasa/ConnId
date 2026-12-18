@@ -167,7 +167,7 @@ public class ConfigurationPropertyImpl implements ConfigurationProperty {
     }
 
     public void setOperations(Set<Class<? extends APIOperation>> set) {
-        operations = CollectionUtil.newReadOnlySet(set);
+        operations = set == null ? Set.of() : Set.copyOf(set);
     }
 
     public void setAllowedValues(SuggestedValues allowedValues) {

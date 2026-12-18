@@ -43,7 +43,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.Set;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.Version;
 import org.identityconnectors.common.l10n.CurrentLocale;
 import org.identityconnectors.common.security.GuardedString;
@@ -140,7 +139,7 @@ public abstract class ConnectorInfoManagerTestBase {
         ConnectorFacade facade2 = ConnectorFacadeFactory.getInstance().
                 newInstance(info2.createDefaultAPIConfiguration());
 
-        Set<Attribute> attrs = CollectionUtil.<Attribute>newReadOnlySet();
+        Set<Attribute> attrs = Set.<Attribute>of();
         assertEquals("1.0", facade1.create(ObjectClass.ACCOUNT, attrs, null).getUidValue());
         assertEquals("2.0", facade2.create(ObjectClass.ACCOUNT, attrs, null).getUidValue());
 
@@ -630,7 +629,7 @@ public abstract class ConnectorInfoManagerTestBase {
         OperationOptionsBuilder builder = new OperationOptionsBuilder();
         builder.setOption("testPooling", "true");
         OperationOptions options = builder.build();
-        Set<Attribute> attrs = CollectionUtil.<Attribute>newReadOnlySet();
+        Set<Attribute> attrs = Set.<Attribute>of();
         assertEquals("1", facade1.create(ObjectClass.ACCOUNT, attrs, options).getUidValue());
         assertEquals("2", facade1.create(ObjectClass.ACCOUNT, attrs, options).getUidValue());
         assertEquals("3", facade1.create(ObjectClass.ACCOUNT, attrs, options).getUidValue());
@@ -664,7 +663,7 @@ public abstract class ConnectorInfoManagerTestBase {
 
         ConnectorFacade facade1 = ConnectorFacadeFactory.getInstance().newInstance(config);
 
-        Set<Attribute> attrs = CollectionUtil.<Attribute>newReadOnlySet();
+        Set<Attribute> attrs = Set.<Attribute>of();
         try {
             facade1.create(ObjectClass.ACCOUNT, attrs, opBuilder.build()).getUidValue();
             fail("expected timeout");

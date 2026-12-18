@@ -23,9 +23,9 @@
 package org.identityconnectors.framework.api;
 
 import java.util.List;
+import java.util.Objects;
 import javax.net.ssl.TrustManager;
 import org.identityconnectors.common.Assertions;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.security.GuardedString;
 
 /**
@@ -83,7 +83,7 @@ public final class RemoteFrameworkConnectionInfo {
         this.port = port;
         this.key = key;
         this.useSSL = useSSL;
-        this.trustManagers = CollectionUtil.newReadOnlyList(trustManagers);
+        this.trustManagers = List.copyOf(Objects.requireNonNullElse(trustManagers, List.of()));
         this.timeout = timeout;
     }
 

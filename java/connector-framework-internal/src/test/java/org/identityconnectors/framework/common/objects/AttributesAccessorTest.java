@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -247,10 +248,13 @@ public class AttributesAccessorTest {
     }
 
     private Map<String, Object> getSampleMap() {
-        Map<String, Object> ret =
-                CollectionUtil.newMap("string", "String", "number", 43, "trueOrFalse", true,
-                        "nullValue", null, "collection", CollectionUtil.newList("item1", "item2"));
-        ret.put("object", CollectionUtil.newMap("key1", "value1", "key2", "value2"));
+        Map<String, Object> ret = new HashMap<>();
+        ret.put("string", "String");
+        ret.put("number", 43);
+        ret.put("trueOrFalse", true);
+        ret.put("nullValue", null);
+        ret.put("collection", CollectionUtil.newList("item1", "item2"));
+        ret.put("object", Map.of("key1", "value1", "key2", "value2"));
         return ret;
     }
 }

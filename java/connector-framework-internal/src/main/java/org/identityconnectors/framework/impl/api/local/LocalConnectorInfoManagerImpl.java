@@ -49,7 +49,6 @@ import java.util.jar.JarInputStream;
 import java.util.jar.Manifest;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.IOUtil;
-import org.identityconnectors.common.ReflectionUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.api.APIConfiguration;
 import org.identityconnectors.framework.api.ConnectorInfo;
@@ -444,7 +443,7 @@ public class LocalConnectorInfoManagerImpl implements ConnectorInfoManager {
             paths = configOpts.messageCatalogPaths();
         }
         if (paths == null || paths.length == 0) {
-            final String pkage = ReflectionUtil.getPackage(connector);
+            final String pkage = connector.getPackageName();
             final String messageCatalog = pkage + ".Messages";
             paths = new String[] { messageCatalog };
         }
@@ -507,7 +506,7 @@ public class LocalConnectorInfoManagerImpl implements ConnectorInfoManager {
 
         private static void copyStream(final InputStream stream, final Path toFile) throws IOException {
             try (OutputStream out = Files.newOutputStream(toFile)) {
-                IOUtil.copyFile(stream, out);
+                stream.transferTo(out);
             }
         }
 

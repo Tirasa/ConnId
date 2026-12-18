@@ -34,9 +34,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.IOUtil;
-import org.identityconnectors.common.ReflectionUtil;
 import org.identityconnectors.common.StringUtil;
 
 /**
@@ -54,11 +52,11 @@ public final class Log {
     // tcADPClassLoader does not use ClassLoader.definePackage(), and so
     // Log.class.getPackage()
     // returns null.
-    private static final String PACKAGE = ReflectionUtil.getPackage(Log.class);
+    private static final String PACKAGE = Log.class.getPackageName();
 
     private static final String LOGGER_NAME = Log.class.getName();
 
-    private static final Set<String> EXCLUDE_LIST = CollectionUtil.newReadOnlySet(
+    private static final Set<String> EXCLUDE_LIST = Set.of(
             "groovy.", "org.codehaus.groovy.", "gjdk.groovy.", "java.", "javax.", "sun.",
             "com.google.apphosting."// for GAE/J
     );

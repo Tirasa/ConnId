@@ -90,7 +90,7 @@ public class ComplexAttributeDelta extends BaseAttributeDelta {
     ComplexAttributeDelta(final String name, final List<ComplexValueDelta> valueDeltas) {
         super(name);
         // copy to prevent corruption..
-        this.valueDeltas = valueDeltas == null ? null : CollectionUtil.newReadOnlyList(valueDeltas);
+        this.valueDeltas = valueDeltas == null ? null : List.copyOf(valueDeltas);
     }
 
     @Override

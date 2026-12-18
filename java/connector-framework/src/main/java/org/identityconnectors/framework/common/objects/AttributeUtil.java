@@ -27,11 +27,14 @@ package org.identityconnectors.framework.common.objects;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.SortedMap;
 import org.identityconnectors.common.Assertions;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.security.GuardedByteArray;
@@ -391,11 +394,11 @@ public final class AttributeUtil {
      * <strong>null</strong>.
      */
     public static Map<String, Attribute> toMap(final Collection<? extends Attribute> attributes) {
-        final Map<String, Attribute> ret = CollectionUtil.<Attribute>newCaseInsensitiveMap();
+        final SortedMap<String, Attribute> ret = CollectionUtil.<Attribute>newCaseInsensitiveMap();
         for (Attribute attr : attributes) {
             ret.put(attr.getName(), attr);
         }
-        return CollectionUtil.asReadOnlyMap(ret);
+        return Collections.unmodifiableSortedMap(ret);
     }
 
     /**
@@ -583,7 +586,7 @@ public final class AttributeUtil {
      */
     public static Attribute find(final String name, final Set<Attribute> attrs) {
         Assertions.nullCheck(name, "name");
-        final Set<Attribute> set = CollectionUtil.nullAsEmpty(attrs);
+        final Set<Attribute> set = Objects.requireNonNullElseGet(attrs, HashSet::new);
         for (Attribute attr : set) {
             if (attr.is(name)) {
                 return attr;

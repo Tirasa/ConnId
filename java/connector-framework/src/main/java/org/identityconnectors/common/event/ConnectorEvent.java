@@ -23,10 +23,10 @@
  */
 package org.identityconnectors.common.event;
 
+import java.util.Collections;
 import java.util.EventObject;
 import java.util.HashMap;
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.api.ConnectorKey;
 
 /**
@@ -89,7 +89,7 @@ public class ConnectorEvent extends EventObject {
     public ConnectorEvent(ConnectorEvent source) {
         super(source.getSource());
         this.topic = source.getTopic();
-        properties = CollectionUtil.asReadOnlyMap(source.getProperties());
+        properties = Collections.unmodifiableMap(source.getProperties());
     }
 
     public String getTopic() {

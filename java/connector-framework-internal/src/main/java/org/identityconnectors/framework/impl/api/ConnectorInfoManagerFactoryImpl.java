@@ -29,7 +29,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.identityconnectors.common.Assertions;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.api.ConnectorInfoManager;
 import org.identityconnectors.framework.api.ConnectorInfoManagerFactory;
 import org.identityconnectors.framework.api.RemoteFrameworkConnectionInfo;
@@ -119,7 +118,7 @@ public class ConnectorInfoManagerFactoryImpl extends ConnectorInfoManagerFactory
         private final ClassLoader bundleParentClassLoader;
 
         LocalManagerKey(List<URL> urls, ClassLoader bundleParentClassLoader) {
-            this.urls = CollectionUtil.newReadOnlyList(urls);
+            this.urls = urls == null ? List.of() : List.copyOf(urls);
             this.bundleParentClassLoader = bundleParentClassLoader;
         }
 

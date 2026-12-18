@@ -27,9 +27,9 @@ package org.identityconnectors.framework.common.objects;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.operations.CreateApiOp;
@@ -126,7 +126,7 @@ public final class AttributeBuilder {
      * @return any current value of the attribute that is being built.
      */
     public List<Object> getValue() {
-        return value == null ? null : CollectionUtil.asReadOnlyList(value);
+        return value == null ? null : Collections.unmodifiableList(value);
     }
 
     /**

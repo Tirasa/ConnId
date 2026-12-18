@@ -265,7 +265,7 @@ public class ConnectorFacadeTests {
 
             @Override
             public void makeCall(ConnectorFacade facade) {
-                Set<Attribute> attrs = CollectionUtil.<Attribute>newReadOnlySet();
+                Set<Attribute> attrs = Set.<Attribute>of();
                 facade.create(ObjectClass.ACCOUNT, attrs, null);
             }
 
@@ -300,7 +300,7 @@ public class ConnectorFacadeTests {
 
                 @Override
                 public void makeCall(ConnectorFacade facade) {
-                    Set<Attribute> attrs = CollectionUtil.<Attribute>newReadOnlySet();
+                    Set<Attribute> attrs = Set.<Attribute>of();
                     facade.create(ObjectClass.ALL, attrs, null);
                 }
 

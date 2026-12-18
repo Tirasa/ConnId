@@ -23,7 +23,9 @@
 package org.identityconnectors.framework.common.objects;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.identityconnectors.common.Assertions;
 import org.identityconnectors.common.CollectionUtil;
@@ -69,7 +71,7 @@ public final class AttributeInfoUtil {
      */
     public static AttributeInfo find(String name, Set<AttributeInfo> attrs) {
         Assertions.nullCheck(name, "name");
-        Set<AttributeInfo> set = CollectionUtil.nullAsEmpty(attrs);
+        Set<AttributeInfo> set = Objects.requireNonNullElseGet(attrs, HashSet::new);
         for (AttributeInfo attr : set) {
             if (attr.is(name)) {
                 return attr;

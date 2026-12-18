@@ -25,7 +25,6 @@ package net.tirasa.connid.commons.db;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 
 /**
  * The update set builder create the database update statement.
@@ -90,6 +89,6 @@ public class UpdateSetBuilder extends OperationBuilder {
      * @return the param values
      */
     public List<SQLParam> getParams() {
-        return CollectionUtil.newReadOnlyList(params);
+        return List.copyOf(params);
     }
 }

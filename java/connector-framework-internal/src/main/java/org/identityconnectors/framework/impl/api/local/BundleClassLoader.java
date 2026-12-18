@@ -23,8 +23,6 @@
  */
 package org.identityconnectors.framework.impl.api.local;
 
-import static org.identityconnectors.common.CollectionUtil.newReadOnlyMap;
-
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.List;
@@ -45,7 +43,7 @@ class BundleClassLoader extends URLClassLoader {
 
     BundleClassLoader(final List<URL> urls, final Map<String, String> nativeLibs, final ClassLoader parent) {
         super(urls.toArray(URL[]::new), parent);
-        this.nativeLibs = newReadOnlyMap(nativeLibs);
+        this.nativeLibs = Map.copyOf(nativeLibs);
     }
 
     /**

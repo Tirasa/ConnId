@@ -23,9 +23,9 @@
  */
 package org.identityconnectors.framework.common.objects;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.framework.common.serializer.ObjectSerializerFactory;
 import org.identityconnectors.framework.common.serializer.SerializerUtil;
@@ -69,7 +69,7 @@ public final class ScriptContext {
                 (Map<String, Object>) SerializerUtil.cloneObject(scriptArguments);
         this.scriptLanguage = scriptLanguage;
         this.scriptText = scriptText;
-        this.scriptArguments = CollectionUtil.asReadOnlyMap(scriptArgumentsClone);
+        this.scriptArguments = Collections.unmodifiableMap(scriptArgumentsClone);
     }
 
     /**

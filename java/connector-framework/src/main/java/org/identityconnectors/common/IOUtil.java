@@ -23,12 +23,10 @@
  */
 package org.identityconnectors.common;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringWriter;
@@ -39,6 +37,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -263,9 +262,13 @@ public final class IOUtil {
         if (ins == null) {
             throw new IllegalStateException("Resource not found: " + res);
         }
-        final byte[] ret = inputStreamToBytes(ins);
-        quietClose(ins);
-        return ret;
+        try {
+            return ins.readAllBytes();
+        } catch (IOException e) {
+            return null;
+        } finally {
+            quietClose(ins);
+        }
     }
 
     /**
@@ -282,8 +285,9 @@ public final class IOUtil {
         final InputStream ins = getResourceAsStream(clazz, res);
         if (ins != null) {
             try {
-                final InputStreamReader rdr = new InputStreamReader(ins, charset);
-                ret = readerToString(rdr);
+                ret = new String(ins.readAllBytes(), charset);
+            } catch (IOException e) {
+                // ignore and return null..
             } finally {
                 quietClose(ins);
             }
@@ -300,7 +304,7 @@ public final class IOUtil {
      */
     public static String getResourceAsString(final Class<?> clazz, final String res) {
         assert clazz != null && StringUtil.isNotBlank(res);
-        return getResourceAsString(clazz, res, Charset.forName("UTF-8"));
+        return getResourceAsString(clazz, res, StandardCharsets.UTF_8);
     }
 
     /**
@@ -308,23 +312,16 @@ public final class IOUtil {
      *
      * @param ins
      * @return
+     * @deprecated Use {@link InputStream#readAllBytes()} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static byte[] inputStreamToBytes(final InputStream ins) {
-        byte[] ret = null;
         try {
-            // copy bytes from the stream to an array..
-            int len;
-            final byte[] buf = new byte[2048];
-            final ByteArrayOutputStream out = new ByteArrayOutputStream();
-            while ((len = ins.read(buf)) != -1) {
-                out.write(buf, 0, len);
-            }
-            // get byte array..
-            ret = out.toByteArray();
+            return ins.readAllBytes();
         } catch (IOException e) {
             // ignore and return null..
+            return null;
         }
-        return ret;
     }
 
     /**
@@ -357,7 +354,9 @@ public final class IOUtil {
      * @param src The source must be a file
      * @param dest This can be a directory or a file.
      * @return True if succeeded otherwise false.
+     * @deprecated Use {@link Files#copy(Path, Path, java.nio.file.CopyOption...)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static boolean copyFile(final File src, final File dest) throws IOException {
         // quick exit if this is bogus
         if (src == null || dest == null || !src.isFile()) {
@@ -370,14 +369,8 @@ public final class IOUtil {
             dst = dst.resolve(src.getName());
         }
 
-        boolean ret;
-        try (InputStream fis = Files.newInputStream(src.toPath());
-                OutputStream fout = Files.newOutputStream(dst)) {
-
-            // copy source to destination..
-            ret = copyFile(fis, fout) > 0;
-        }
-        return ret;
+        Files.copy(src.toPath(), dst, StandardCopyOption.REPLACE_EXISTING);
+        return Files.size(dst) > 0;
     }
 
     /**
@@ -388,15 +381,11 @@ public final class IOUtil {
      * @param fis
      * @param fos
      * @return total bytes copied.
+     * @deprecated Use {@link InputStream#transferTo(OutputStream)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static long copyFile(final InputStream fis, final OutputStream fos) throws IOException {
-        long ret = 0;
-        final byte[] bytes = new byte[8 * 1024];
-        for (int rd = fis.read(bytes); rd != -1; rd = fis.read(bytes)) {
-            fos.write(bytes, 0, rd);
-            ret += rd;
-        }
-        return ret;
+        return fis.transferTo(fos);
     }
 
     /**
@@ -435,25 +424,20 @@ public final class IOUtil {
      * @param is
      * @param close if true, close when finished reading.
      * @return file bytes.
+     * @deprecated Use {@link InputStream#readAllBytes()} instead, preferably with try-with-resources.
      */
+    @Deprecated(since = "1.7.3")
     public static byte[] readInputStreamBytes(final InputStream is, final boolean close) throws IOException {
-        byte[] bytes = null;
-        if (is != null) {
-            final ByteArrayOutputStream bout = new ByteArrayOutputStream(1024);
-            try {
-                int bytesRead = 0;
-                final byte[] buf = new byte[1024];
-                while ((bytesRead = is.read(buf)) != -1) {
-                    bout.write(buf, 0, bytesRead);
-                } // end of while ((read(buf) != -1)
-                bytes = bout.toByteArray();
-            } finally {
-                if (close) {
-                    quietClose(is);
-                } // end of if (is != null)
+        if (is == null) {
+            return null;
+        }
+        try {
+            return is.readAllBytes();
+        } finally {
+            if (close) {
+                quietClose(is);
             }
         }
-        return bytes;
     }
 
     /**
@@ -557,7 +541,7 @@ public final class IOUtil {
                 orElseThrow(() -> new IOException("Missing resource: " + path));
                 OutputStream out = Files.newOutputStream(file)) {
 
-            copyFile(in, out);
+            in.transferTo(out);
         }
     }
 
@@ -578,7 +562,7 @@ public final class IOUtil {
             try (InputStream in = jarFile.getInputStream(entry);
                     OutputStream fos = Files.newOutputStream(outFile)) {
 
-                copyFile(in, fos);
+                in.transferTo(fos);
             }
         }
     }
@@ -591,10 +575,11 @@ public final class IOUtil {
      * @return The contents of the file
      * @throws IOException
      * if there is an issue reading the file.
+     * @deprecated Use {@link Files#readString(Path, Charset)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static String readFileUTF8(final Path file) throws IOException {
-        final byte[] bytes = readFileBytes(file);
-        return new String(bytes, StandardCharsets.UTF_8);
+        return Files.readString(file, StandardCharsets.UTF_8);
     }
 
     /**
@@ -605,9 +590,11 @@ public final class IOUtil {
      * @return The contents of the file
      * @throws IOException
      * if there is an issue reading the file.
+     * @deprecated Use {@link Files#readAllBytes(Path)} instead.
      */
+    @Deprecated(since = "1.7.3")
     public static byte[] readFileBytes(final Path file) throws IOException {
-        return readInputStreamBytes(Files.newInputStream(file), true);
+        return Files.readAllBytes(file);
     }
 
     /**
@@ -621,11 +608,12 @@ public final class IOUtil {
      * if there is an issue writing the file.
      * @throws NullPointerException
      * if the file parameter is null.
+     * @deprecated Use {@link Files#writeString(Path, CharSequence, Charset, java.nio.file.OpenOption...)}
+     * instead.
      */
+    @Deprecated(since = "1.7.3")
     public static void writeFileUTF8(final Path file, final String contents) throws IOException {
-        try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-            writer.write(contents);
-        }
+        Files.writeString(file, contents, StandardCharsets.UTF_8);
     }
 
     /**

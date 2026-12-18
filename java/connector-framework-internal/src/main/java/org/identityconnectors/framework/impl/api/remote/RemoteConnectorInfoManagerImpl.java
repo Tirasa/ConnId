@@ -28,7 +28,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.event.ConnectorEvent;
 import org.identityconnectors.common.event.ConnectorEventHandler;
 import org.identityconnectors.common.event.ConnectorEventPublisher;
@@ -105,7 +104,7 @@ public class RemoteConnectorInfoManagerImpl implements ConnectorInfoManager, Con
         });
 
         List<ConnectorInfo> connectorInfoBefore = connectorInfoList;
-        connectorInfoList = CollectionUtil.<ConnectorInfo>newReadOnlyList(remoteInfos);
+        connectorInfoList = remoteInfos == null ? List.of() : List.<ConnectorInfo>copyOf(remoteInfos);
         Object o = response.getServerInfo().get(HelloResponse.SERVER_START_TIME);
         if (o instanceof Long) {
             serverStartTime = (Long) o;
@@ -178,7 +177,7 @@ public class RemoteConnectorInfoManagerImpl implements ConnectorInfoManager, Con
             remoteInfos.forEach((remoteInfo) -> {
                 remoteInfo.setRemoteConnectionInfo(info);
             });
-            rv.connectorInfoList = CollectionUtil.<ConnectorInfo>newReadOnlyList(remoteInfos);
+            rv.connectorInfoList = remoteInfos == null ? List.of() : List.<ConnectorInfo>copyOf(remoteInfos);
         }
         return rv;
     }

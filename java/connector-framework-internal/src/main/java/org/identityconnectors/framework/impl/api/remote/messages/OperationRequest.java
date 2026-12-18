@@ -23,8 +23,9 @@
  */
 package org.identityconnectors.framework.impl.api.remote.messages;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.framework.api.ConnectorKey;
 import org.identityconnectors.framework.api.operations.APIOperation;
 
@@ -69,7 +70,7 @@ public class OperationRequest implements Message {
         configuration = connectorFacadeKey;
         this.operation = operation;
         this.operationMethodName = operationMethodName;
-        this.arguments = CollectionUtil.newReadOnlyList(arguments);
+        this.arguments = arguments == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(arguments));
     }
 
     public ConnectorKey getConnectorKey() {

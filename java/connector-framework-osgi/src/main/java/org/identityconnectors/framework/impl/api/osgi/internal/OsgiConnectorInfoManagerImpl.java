@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Properties;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.Pair;
-import org.identityconnectors.common.ReflectionUtil;
 import org.identityconnectors.common.StringUtil;
 import org.identityconnectors.common.Version;
 import org.identityconnectors.common.event.ConnectorEvent;
@@ -104,7 +103,7 @@ public class OsgiConnectorInfoManagerImpl extends ConnectorFacadeFactory impleme
     public List<ConnectorInfo> getConnectorInfos() {
         List<ConnectorInfo> result = new ArrayList<>();
         connectorInfoCache.values().forEach(info -> result.addAll(info.getValue()));
-        return CollectionUtil.newReadOnlyList(result);
+        return List.copyOf(result);
     }
 
     @Override
@@ -409,7 +408,7 @@ public class OsgiConnectorInfoManagerImpl extends ConnectorFacadeFactory impleme
             paths = configOpts.messageCatalogPaths();
         }
         if (paths == null || paths.length == 0) {
-            String pkage = ReflectionUtil.getPackage(connector);
+            String pkage = connector.getPackageName();
             String messageCatalog = pkage + ".Messages";
             paths = new String[] { messageCatalog };
         }

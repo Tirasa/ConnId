@@ -140,7 +140,7 @@ public class Attribute {
         // make this case insensitive
         this.name = name;
         // copy to prevent corruption..
-        this.value = (value == null) ? null : CollectionUtil.newReadOnlyList(value);
+        this.value = (value == null) ? null : List.copyOf(value);
         this.attributeValueCompleteness = attributeValueCompleteness;
     }
 
