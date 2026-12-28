@@ -213,6 +213,23 @@ public abstract class AbstractScriptedConfiguration extends AbstractConfiguratio
         this.testScriptFileName = value;
     }
 
+    /**
+     * Base directory on the server where script files must reside.
+     * When set, all script file names are resolved relative to this directory and must not escape it.
+     * Script file names must be relative paths without absolute paths or path traversal components.
+     */
+    private String scriptDirectory = null;
+
+    @ConfigurationProperty(displayMessageKey = "scriptDirectory.display",
+            helpMessageKey = "scriptDirectory.help", order = 19)
+    public String getScriptDirectory() {
+        return scriptDirectory;
+    }
+
+    public void setScriptDirectory(String value) {
+        this.scriptDirectory = value;
+    }
+
     // =======================================================================
     // Configuration Interface
     // =======================================================================
@@ -253,9 +270,27 @@ public abstract class AbstractScriptedConfiguration extends AbstractConfiguratio
         if (fileName == null) {
             LOG.ok("{0} Script Filename is null", type);
         } else {
-            Path file = Path.of(AbstractScriptedConnector.resolveVariables(fileName));
+            // never allow absolute paths or path traversal components
+            if (Path.of(fileName).isAbsolute() || fileName.contains("..")) {
+                throw new IllegalArgumentException(
+                        type + " script file name must be a relative path without traversal: " + fileName);
+            }
+
+            final Path base = scriptDirectory == null
+                    ? Path.of(".").toAbsolutePath().normalize()
+                    : Path.of(scriptDirectory).toAbsolutePath().normalize();
+
+            // resolve variables first, then resolve against the base directory
+            final String resolved = AbstractScriptedConnector.resolveVariables(fileName);
+            final Path target = base.resolve(resolved).normalize();
+
+            if (!target.equals(base) && !target.startsWith(base)) {
+                throw new IllegalArgumentException(
+                        type + " script file must be inside " + scriptDirectory + ": " + fileName);
+            }
+
             try {
-                if (Files.isReadable(file)) {
+                if (Files.isReadable(target)) {
                     LOG.ok("{0} is readable", fileName);
                 } else {
                     throw new IllegalArgumentException("Can't read " + fileName);
