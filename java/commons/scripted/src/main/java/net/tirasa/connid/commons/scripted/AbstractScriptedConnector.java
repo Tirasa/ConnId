@@ -164,7 +164,14 @@ public abstract class AbstractScriptedConnector<C extends AbstractScriptedConfig
         ScriptExecutor scriptExec = null;
         try {
             if (scriptFileName != null) {
-                scriptCode = IOUtil.readFileUTF8(Path.of(resolveVariables(scriptFileName)));
+                final String resolved = resolveVariables(scriptFileName);
+                final Path scriptPath;
+                if (config.getScriptDirectory() != null) {
+                    scriptPath = Path.of(config.getScriptDirectory()).resolve(resolved).normalize();
+                } else {
+                    scriptPath = Path.of(resolved);
+                }
+                scriptCode = IOUtil.readFileUTF8(scriptPath);
                 if (scriptCode.length() > 0) {
                     scriptExec = factory.newScriptExecutor(getClass().getClassLoader(), scriptCode, true);
                 }
