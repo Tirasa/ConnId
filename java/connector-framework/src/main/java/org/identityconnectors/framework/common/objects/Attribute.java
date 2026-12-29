@@ -27,6 +27,7 @@ package org.identityconnectors.framework.common.objects;
 import static org.identityconnectors.framework.common.objects.NameUtil.nameHashCode;
 import static org.identityconnectors.framework.common.objects.NameUtil.namesEqual;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,7 +141,7 @@ public class Attribute {
         // make this case insensitive
         this.name = name;
         // copy to prevent corruption..
-        this.value = (value == null) ? null : List.copyOf(value);
+        this.value = (value == null) ? null : Collections.unmodifiableList(new ArrayList<>(value));
         this.attributeValueCompleteness = attributeValueCompleteness;
     }
 

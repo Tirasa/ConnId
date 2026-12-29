@@ -25,6 +25,7 @@
 package org.identityconnectors.framework.common.objects;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -90,7 +91,8 @@ public class ComplexAttributeDelta extends BaseAttributeDelta {
     ComplexAttributeDelta(final String name, final List<ComplexValueDelta> valueDeltas) {
         super(name);
         // copy to prevent corruption..
-        this.valueDeltas = valueDeltas == null ? null : List.copyOf(valueDeltas);
+        this.valueDeltas = valueDeltas == null
+                ? null : Collections.unmodifiableList(new ArrayList<>(valueDeltas));
     }
 
     @Override

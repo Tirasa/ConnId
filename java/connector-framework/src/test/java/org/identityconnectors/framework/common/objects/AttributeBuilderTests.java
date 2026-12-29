@@ -51,6 +51,17 @@ public class AttributeBuilderTests {
     }
 
     @Test
+    public void nullAttributeValue() {
+        Attribute attr = AttributeBuilder.build("fadsfd", (Object) null);
+        assertEquals(1, attr.getValue().size());
+        assertNull(attr.getValue().getFirst());
+
+        Name name = new Name(null);
+        assertEquals(1, name.getValue().size());
+        assertNull(name.getValue().getFirst());
+    }
+
+    @Test
     public void buildBoolean() {
         AttributeBuilder bld = new AttributeBuilder();
         bld.setName("somename");

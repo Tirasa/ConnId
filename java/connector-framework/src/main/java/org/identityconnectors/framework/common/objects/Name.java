@@ -22,7 +22,8 @@
  */
 package org.identityconnectors.framework.common.objects;
 
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 
 /**
  * A single-valued attribute that represents the <i>user-friendly identifier</i>
@@ -57,7 +58,7 @@ public final class Name extends Attribute {
     public static final AttributeInfo INFO = new AttributeInfoBuilder(NAME).setRequired(true).build();
 
     public Name(final String value) {
-        super(NAME, List.of(value));
+        super(NAME, Collections.unmodifiableList(Arrays.asList(value)));
     }
 
     /**
